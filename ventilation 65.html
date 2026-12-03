@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module didactique ventilation – CI 6 Jour 5</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2530;background:#eef1f4}
+#app{display:flex;height:100vh}
+#view{position:relative;flex:1;min-width:0}
+#c{display:block;width:100%;height:100%}
+#side{width:380px;background:#fff;border-left:1px solid #d8dde3;display:flex;flex-direction:column}
+header{padding:14px 16px 10px;border-bottom:1px solid #e3e7ec}
+header h1{font-size:16px;margin:0 0 2px}
+header p{font-size:12px;margin:0;color:#5b6675}
+.tabs{display:flex;border-bottom:1px solid #e3e7ec}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:12.5px;font-weight:600;color:#5b6675;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:#0b5cad;border-bottom-color:#0b5cad}
+.pane{display:none;overflow:auto;padding:12px 16px 24px;flex:1}
+.pane.on{display:block}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b6675;margin:16px 0 8px}
+h3:first-child{margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{border:1px solid #1f3247;background:#2f4a66;color:#fff;font-weight:600;border-radius:7px;padding:9px 9px;font-size:12.5px;cursor:pointer;text-align:left;line-height:1.25;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.btn:hover{background:#3d5f82;border-color:#1f3247}
+.btn:active{transform:translateY(1px)}
+.btn.wide{grid-column:span 2}
+.btn.go{background:#1e7b34;border-color:#145524}
+.btn.go:hover{background:#25913e}
+.btn.stop{background:#b3261e;border-color:#7f1a15}
+.btn.stop:hover{background:#cc2f26}
+.btn.warn{background:#c77700;border-color:#8f5600}
+.btn.warn:hover{background:#dc8500}
+.btn.active{outline:2px solid #0b5cad}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0;cursor:pointer}
+ol.proc{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.proc li{counter-increment:s;font-size:13px;padding:6px 8px 6px 34px;position:relative;border-radius:6px;margin-bottom:3px;background:#f6f8fa}
+ol.proc li::before{content:counter(s);position:absolute;left:8px;top:6px;width:18px;height:18px;border-radius:50%;background:#c9d1da;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.proc li.done{background:#e7f6ea}
+ol.proc li.done::before{content:"✓";background:#2e8b47}
+ul.marks{margin:0;padding:0;list-style:none}
+ul.marks li{display:flex;gap:10px;padding:7px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+ul.marks li:hover{background:#eaf2fb}
+ul.marks b{flex:0 0 22px;height:22px;border-radius:50%;background:#0b5cad;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+ul.marks small{display:block;color:#5b6675}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+td,th{border-bottom:1px solid #e3e7ec;padding:5px 4px;text-align:left;vertical-align:top}
+th{color:#5b6675;font-weight:600}
+.note{font-size:12px;color:#5b6675;background:#f6f8fa;border-left:3px solid #0b5cad;padding:8px 10px;border-radius:4px;margin:8px 0}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1d2530;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;max-width:80%;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#toast.show{opacity:.95}
+#toast.bad{background:#b3261e}
+#toast.ok{background:#2e7d32}
+#tip{position:absolute;background:#fff;border:1px solid #c9d1da;border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;pointer-events:none}
+#tip b{display:block;margin-bottom:2px}
+#status{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);border:1px solid #d8dde3;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.55}
+#status span{font-weight:600}
+#legend{position:absolute;right:12px;bottom:12px;font-size:11px;color:#5b6675;background:rgba(255,255,255,.85);padding:6px 8px;border-radius:6px}
+@media (max-width:820px){#app{flex-direction:column;height:auto}#view{height:60vh}#side{width:100%;border-left:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <canvas id="c"></canvas>
+    <div id="toast"></div>
+    <div id="tip"></div>
+    <div id="status"></div>
+    <div id="legend">Glisser : tourner · Molette : zoom · Clic droit : déplacer · Clic sur un numéro : détail</div>
+  </div>
+  <aside id="side">
+    <header>
+      <h1>Module didactique – Système de ventilation</h1>
+      <p>CI 6 · Jour 5 · Compétence b7 · SFB Romandie</p>
+    </header>
+    <div class="tabs">
+      <button data-t="p1" class="on">Manipuler</button>
+      <button data-t="p2">Procédures</button>
+      <button data-t="p3">Repères</button>
+      <button data-t="p4">Fiche technique</button>
+    </div>
+
+    <div class="pane on" id="p1">
+      <h3>Commande (tâche 1)</h3>
+      <div class="grid">
+        <button class="btn go" data-a="marche">▶ Marche</button>
+        <button class="btn stop" data-a="arret">■ Arrêt</button>
+        <button class="btn" data-a="switch">Interrupteur de proximité 0 / I</button>
+        <button class="btn warn" data-a="cadenas">🔒 Poser / retirer le cadenas</button>
+        <button class="btn" data-a="verif">Essai de démarrage (vérifier la consignation)</button>
+        <button class="btn" data-a="epi">EPI + balisage du poste</button>
+      </div>
+      <h3>Courroie (tâches 2–3)</h3>
+      <div class="grid">
+        <button class="btn" data-a="porteV">Ouvrir / fermer porte ventilateur</button>
+        <button class="btn" data-a="carter">Déposer / reposer le carter</button>
+        <button class="btn" data-a="detendre">Détendre le moteur</button>
+        <button class="btn" data-a="tendre">Tendre le moteur</button>
+        <button class="btn" data-a="retirer">Retirer la courroie usée</button>
+        <button class="btn" data-a="poser">Poser la courroie neuve</button>
+        <button class="btn" data-a="aligne">Contrôler l'alignement (règle)</button>
+        <button class="btn" data-a="fleche">Contrôler la flèche</button>
+      </div>
+      <h3>Filtre (tâche 3)</h3>
+      <div class="grid">
+        <button class="btn" data-a="porteF">Ouvrir / fermer porte filtre</button>
+        <button class="btn" data-a="sortir">Sortir le filtre</button>
+        <button class="btn" data-a="aspirer">Aspirer le caisson</button>
+        <button class="btn" data-a="inserer">Insérer le filtre neuf</button>
+      </div>
+      <h3>Formateur – simuler des pannes</h3>
+      <label class="chk"><input type="checkbox" data-f="filtre"> Filtre encrassé (ΔP élevée)</label>
+      <label class="chk"><input type="checkbox" data-f="courroie"> Courroie cassée / patine</label>
+      <label class="chk"><input type="checkbox" data-f="thermique"> Défaut thermique moteur</label>
+      <h3>Affichage</h3>
+      <label class="chk"><input type="checkbox" id="vCoupe"> Vue en coupe (toit et paroi arrière transparents)</label>
+      <label class="chk"><input type="checkbox" id="vMarks" checked> Afficher les repères numérotés</label>
+      <label class="chk"><input type="checkbox" id="vRot"> Rotation automatique</label>
+      <div class="grid" style="margin-top:8px"><button class="btn wide" data-a="reset">↺ Réinitialiser le module</button></div>
+    </div>
+
+    <div class="pane" id="p2">
+      <div class="note">Les étapes se cochent automatiquement quand l'apprenti les réalise dans l'onglet « Manipuler ». Le module bloque les gestes dangereux (intervention sans consignation, démarrage porte ouverte…).</div>
+      <h3>Changer et tendre la courroie</h3>
+      <ol class="proc" id="procC"></ol>
+      <h3>Changer le filtre</h3>
+      <ol class="proc" id="procF"></ol>
+      <h3>Tâche 1 – points de la visite de contrôle</h3>
+      <ol class="proc" id="procK"></ol>
+    </div>
+
+    <div class="pane" id="p3"><ul class="marks" id="marks"></ul></div>
+
+    <div class="pane" id="p4">
+      <h3>Encombrement (approx.)</h3>
+      <table>
+        <tr><th>Ensemble</th><td>L 1450 × P 700 × H 1400 mm (avec poignée et armoire)</td></tr>
+        <tr><th>Caisson</th><td>1150 × 600 × 650 mm, tôle galvanisée</td></tr>
+        <tr><th>Hauteur de travail</th><td>Fond du caisson à 650 mm, poulies entre 750 et 1050 mm</td></tr>
+        <tr><th>Poids estimé</th><td>90–120 kg (sur 4 roulettes Ø 100, 2 freinées)</td></tr>
+      </table>
+      <h3>Éléments à prévoir</h3>
+      <table>
+        <tr><th>Élément</th><th>Proposition</th></tr>
+        <tr><td>Ventilateur</td><td>Centrifuge à courroie, roue ~Ø 250 mm, poulie Ø 200</td></tr>
+        <tr><td>Moteur</td><td>0,18–0,25 kW sur glissières tendeurs, poulie Ø 90</td></tr>
+        <tr><td>Courroie</td><td>Trapézoïdale SPZ ou A, ~1050 mm (à valider selon entraxe) + 8–10 pièces de rechange</td></tr>
+        <tr><td>Filtre</td><td>Cadre G4 592 × 490 × 48 mm sur glissières, flèche « sens de l'air »</td></tr>
+        <tr><td>Commande</td><td>Disjoncteur-moteur, contacteur, boutons Marche/Arrêt, 4 voyants 22 mm, compteur horaire</td></tr>
+        <tr><td>Sécurité</td><td>Interrupteur de proximité cadenassable, contacts de porte (arrêt à l'ouverture), carter de protection</td></tr>
+        <tr><td>Mesure</td><td>Manomètre différentiel 0–500 Pa raccordé avant/après filtre</td></tr>
+        <tr><td>Pannes</td><td>Sélecteur à clé formateur : simule filtre encrassé, défaut débit, défaut thermique</td></tr>
+        <tr><td>Alimentation</td><td>Fiche T23/T25 sur prise protégée par un différentiel 30 mA</td></tr>
+        <tr><td>Rangement</td><td>4 tiroirs : courroies, filtres, outils (clés, règle), EPI ; porte-document A4 pour les fiches de contrôle</td></tr>
+      </table>
+      <h3>Lien avec le mandat</h3>
+      <table>
+        <tr><th>Tâche 1</th><td>Accès à la commande, visite avec liste de contrôle, relevé des pannes (voyants, ΔP, compteur)</td></tr>
+        <tr><th>Tâches 2–3</th><td>Préparation du poste, EPI, balisage ; changement et tension de courroie ; changement de filtre</td></tr>
+        <tr><th>Tâche 4</th><td>Contrôle par le responsable CI : flèche, alignement, sens du filtre, essai</td></tr>
+        <tr><th>Tâche 5</th><td>Nettoyage (aspirateur à sec), rangement dans les tiroirs, retrait du balisage</td></tr>
+      </table>
+      <div class="note">Le câblage et la mise en service doivent être réalisés et contrôlés par un électricien. Les cotes sont des propositions à valider avec le fabricant.</div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const canvas=document.getElementById('c');
+const view=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xe9edf1);
+const camera=new THREE.PerspectiveCamera(40,1,0.05,50);
+camera.position.set(1.7,1.55,2.15);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.target.set(0.05,0.85,0);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*0.52;
+controls.minDistance=0.5;controls.maxDistance=6;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8c0c8,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);
+sun.position.set(2.5,4,3);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:0.5,far:10});
+scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.3);fill.position.set(-3,2,-2);scene.add(fill);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({color:0xd5dbe1,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(12,48,0xc2c9d1,0xc9d0d7);grid.position.y=0.001;scene.add(grid);
+
+// ---------- materials
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.15},o));
+const mSteel=M(0xb9c1c9,{metalness:.45,roughness:.4});
+const mFrame=M(0x34495e,{metalness:.3});
+const mDark=M(0x2b2f35);
+const mCab=M(0x5d7a96);
+const mDrawer=M(0x6f8fae);
+const mYellow=M(0xf2c230);
+const mRed=M(0xc62828);
+const mBlue=M(0x0b5cad);
+const mFan=M(0x8fa3b5,{metalness:.4});
+const mMotor=M(0x2f6f9f,{metalness:.35});
+const mPulley=M(0x6b7177,{metalness:.7,roughness:.3});
+const mTop=M(0xc7ced5,{metalness:.4,roughness:.45,transparent:true,opacity:1});
+const mBack=mTop.clone();
+const mPoly=new THREE.MeshStandardMaterial({color:0xcfe6ff,transparent:true,opacity:.22,roughness:.1,metalness:0,depthWrite:false});
+const mGuard=new THREE.MeshStandardMaterial({color:0xf2c230,transparent:true,opacity:.45,roughness:.6,depthWrite:false});
+
+function box(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m;}
+function cylZ(r,len,mat,x,y,z,parent,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg||32),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m;}
+function edges(mesh,color){const e=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),new THREE.LineBasicMaterial({color}));mesh.add(e);return e;}
+
+// ---------- chariot
+const chariot=new THREE.Group();scene.add(chariot);
+box(1.24,0.04,0.7,mFrame,0,0.63,0,chariot);
+box(1.2,0.47,0.66,mCab,0,0.375,0,chariot);
+[[-0.3,0.48],[0.3,0.48],[-0.3,0.255],[0.3,0.255]].forEach(([x,y])=>{
+  box(0.57,0.2,0.02,mDrawer,x,y,0.34,chariot);
+  box(0.16,0.018,0.02,mSteel,x,y+0.06,0.355,chariot);
+});
+box(1.24,0.03,0.7,mFrame,0,0.135,0,chariot);
+[[-0.55,0.3],[0.55,0.3],[-0.55,-0.3],[0.55,-0.3]].forEach(([x,z],i)=>{
+  box(0.06,0.03,0.06,mSteel,x,0.11,z,chariot);
+  const w=cylZ(0.05,0.035,mDark,x,0.05,z,chariot);
+  if(i<2){box(0.03,0.025,0.05,mRed,x+0.045,0.08,z,chariot);}
+});
+// push handle
+[-0.25,0.25].forEach(z=>box(0.03,0.42,0.03,mSteel,-0.68,0.85,z,chariot));
+box(0.03,0.03,0.53,mSteel,-0.68,1.06,0,chariot);
+[-0.25,0.25].forEach(z=>box(0.07,0.03,0.03,mSteel,-0.645,0.645,z,chariot));
+// document holder
+const docH=box(0.012,0.3,0.23,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),-0.607,0.4,0,chariot);
+box(0.004,0.32,0.25,mPoly,-0.615,0.4,0,chariot);
+// cones (balisage)
+const cones=new THREE.Group();scene.add(cones);cones.visible=false;
+[[-1.0,1.1],[1.0,1.1],[-1.0,-0.6],[1.0,-0.6]].forEach(([x,z])=>{
+  const c=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.4,24),M(0xff6f00));c.position.set(x,0.2,z);c.castShadow=true;cones.add(c);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.068,0.07,24),M(0xffffff));b.position.set(x,0.23,z);cones.add(b);
+});
+(function(){const pts=[[-1.0,1.1],[1.0,1.1],[1.0,-0.6],[-1.0,-0.6],[-1.0,1.1]];
+  for(let i=0;i<4;i++){const a=pts[i],b=pts[i+1];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(len,0.02,0.02),M(i%2?0xc62828:0xc62828));
+    m.position.set((a[0]+b[0])/2,0.38,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);cones.add(m);}
+})();
+
+// ---------- casing  x -0.6..0.55, y .65..1.3, z -.3..0.3
+const casing=new THREE.Group();scene.add(casing);
+box(1.15,0.02,0.6,mSteel,-0.025,0.66,0,casing);
+const topP=box(1.15,0.02,0.6,mTop,-0.025,1.3,0,casing);
+const backP=box(1.15,0.65,0.02,mBack,-0.025,0.975,-0.3,casing);
+box(0.02,0.65,0.6,mSteel,0.55,0.975,0,casing);
+// front frame
+box(1.15,0.04,0.025,mSteel,-0.025,0.67,0.3,casing);
+box(1.15,0.04,0.025,mSteel,-0.025,1.285,0.3,casing);
+box(0.04,0.65,0.025,mSteel,-0.075,0.975,0.3,casing);
+// intake grille
+const grille=new THREE.Group();casing.add(grille);
+box(0.03,0.65,0.03,mSteel,-0.6,0.975,0.285,grille);box(0.03,0.65,0.03,mSteel,-0.6,0.975,-0.285,grille);
+box(0.03,0.03,0.6,mSteel,-0.6,0.665,0,grille);box(0.03,0.03,0.6,mSteel,-0.6,1.285,0,grille);
+for(let i=0;i<11;i++){const s=box(0.06,0.012,0.56,mSteel,-0.6,0.71+i*0.053,0,grille);s.rotation.z=0.5;}
+// filter rails
+box(0.12,0.02,0.6,mSteel,-0.33,0.685,0,casing);box(0.12,0.02,0.6,mSteel,-0.33,1.27,0,casing);
+// partition behind filter section
+box(0.02,0.65,0.6,mBack,-0.09,0.975,-0.0,casing).material=new THREE.MeshStandardMaterial({color:0xb9c1c9,transparent:true,opacity:.35,depthWrite:false});
+
+// ---------- filter
+const filter=new THREE.Group();scene.add(filter);
+const mFiltFrame=M(0x9aa5b1,{metalness:.3});
+box(0.1,0.03,0.5,mFiltFrame,0,0.275,0,filter);box(0.1,0.03,0.5,mFiltFrame,0,-0.275,0,filter);
+box(0.1,0.58,0.03,mFiltFrame,0,0,0.235,filter);box(0.1,0.58,0.03,mFiltFrame,0,0,-0.235,filter);
+const mMedia=M(0xf2efe6,{roughness:.95,metalness:0});
+for(let i=0;i<28;i++){const p=box(0.085,0.52,0.004,mMedia,0,0,-0.22+i*0.0163,filter);p.rotation.y=(i%2?1:-1)*0.75;}
+// arrow sens de l'air
+const arr=new THREE.Mesh(new THREE.ConeGeometry(0.025,0.06,16),mBlue);arr.rotation.z=-Math.PI/2;arr.position.set(0.02,0.30,0.18);filter.add(arr);
+box(0.06,0.012,0.012,mBlue,-0.03,0.30,0.18,filter);
+filter.position.set(-0.33,0.975,0);
+
+// pressure taps tubes
+const mTube=new THREE.MeshStandardMaterial({color:0x5aa9e6,transparent:true,opacity:.8});
+function tube(points,r,mat){const c=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const m=new THREE.Mesh(new THREE.TubeGeometry(c,80,r,8,false),mat);scene.add(m);return m;}
+tube([[-0.45,1.3,-0.2],[-0.45,1.37,-0.2],[0.4,1.37,-0.22],[0.66,1.33,-0.05],[0.72,1.27,0.0]],0.005,mTube);
+tube([[-0.21,1.3,-0.16],[-0.21,1.35,-0.16],[0.4,1.35,-0.18],[0.64,1.32,-0.03],[0.78,1.27,0.0]],0.005,M(0xe53935));
+box(0.025,0.02,0.025,mSteel,-0.45,1.315,-0.2);box(0.025,0.02,0.025,mSteel,-0.21,1.315,-0.16);
+
+// ---------- fan
+const FAN={x:0.15,y:1.02};const PZ=0.17;
+const housing=cylZ(0.18,0.3,mFan,FAN.x,FAN.y,-0.1);
+box(0.18,0.28,0.3,mFan,0.24,1.16,-0.1);
+const flange=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.1,32),mSteel);flange.position.set(0.24,1.35,-0.1);flange.castShadow=true;scene.add(flange);
+const flRing=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.01,8,32),mSteel);flRing.rotation.x=Math.PI/2;flRing.position.set(0.24,1.4,-0.1);scene.add(flRing);
+cylZ(0.015,0.14,mPulley,FAN.x,FAN.y,0.1);
+box(0.08,0.06,0.04,mDark,FAN.x,FAN.y,0.075);
+// support legs of fan
+box(0.03,0.2,0.03,mFrame,0.02,0.77,-0.1);box(0.03,0.2,0.03,mFrame,0.29,0.77,-0.2);
+
+function makePulley(r,w){const g=new THREE.Group();
+  const outer=cylZ(r,w,mPulley,0,0,0,g,48);
+  const groove=new THREE.Mesh(new THREE.TorusGeometry(r-0.006,0.006,8,48),mDark);g.add(groove);
+  const hub=cylZ(r*0.3,w+0.012,mDark,0,0,0,g);
+  for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(r*1.5,0.012,w+0.004),M(0xd0d5da,{metalness:.6}));s.rotation.z=i*Math.PI/3;g.add(s);}
+  const mark=new THREE.Mesh(new THREE.BoxGeometry(0.012,r*0.5,0.003),mRed);mark.position.set(0,r*0.62,w/2+0.002);g.add(mark);
+  return g;}
+const R1=0.1,R2=0.045;
+const fanPulley=makePulley(R1,0.032);fanPulley.position.set(FAN.x,FAN.y,PZ);scene.add(fanPulley);
+
+// ---------- motor on slide base
+box(0.28,0.015,0.03,mSteel,0.3,0.675,-0.08);box(0.28,0.015,0.03,mSteel,0.3,0.675,0.06);
+box(0.03,0.06,0.16,mFrame,0.455,0.7,-0.01);
+const bolt=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.24,12),mSteel);bolt.rotation.z=Math.PI/2;bolt.position.set(0.36,0.705,0.11);scene.add(bolt);
+box(0.03,0.04,0.02,mFrame,0.47,0.705,0.11);
+const motor=new THREE.Group();scene.add(motor);
+const MY=0.785;
+cylZ(0.07,0.22,mMotor,0,0,-0.01,motor);
+for(let i=0;i<8;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.15,0.2),mMotor);f.rotation.z=i*Math.PI/8;f.position.z=-0.01;motor.add(f);}
+cylZ(0.065,0.02,mDark,0,0,0.105,motor);cylZ(0.065,0.03,mDark,0,0,-0.13,motor);
+box(0.06,0.04,0.07,mDark,0,0.085,-0.02,motor);
+box(0.15,0.02,0.2,mFrame,0,-0.095,-0.01,motor);
+box(0.03,0.04,0.03,mFrame,0,-0.075,0.08,motor);
+cylZ(0.01,0.1,mPulley,0,0,0.13,motor);
+const nut=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.016,6),mSteel);nut.rotation.z=Math.PI/2;nut.position.set(0.085,-0.08,0.12);motor.add(nut);
+const motorPulley=makePulley(R2,0.032);motorPulley.position.set(0,0,PZ);motor.add(motorPulley);
+const MX_T=0.33,MX_L=0.25;
+
+// ---------- belt
+let beltMesh=null;const mBeltOld=M(0x3a3632,{roughness:.9,metalness:0});const mBeltNew=M(0x111111,{roughness:.8,metalness:0});const mBeltBad=M(0x8a3b2b,{roughness:.9});
+let beltMat=mBeltOld;let lastBelt='';
+function beltPts(mx,sag){
+  const c1={x:FAN.x,y:FAN.y},c2={x:mx,y:MY};
+  const dx=c2.x-c1.x,dy=c2.y-c1.y,d=Math.hypot(dx,dy),th=Math.atan2(dy,dx),b=Math.acos((R1-R2)/d);
+  const r1=R1-0.004,r2=R2-0.004;const P=[];
+  const at=(c,r,a)=>({x:c.x+r*Math.cos(a),y:c.y+r*Math.sin(a)});
+  for(let i=0;i<=40;i++){P.push(at(c1,r1,th+b+(2*Math.PI-2*b)*i/40));}
+  const A=at(c1,r1,th-b),B=at(c2,r2,th-b);
+  for(let i=1;i<14;i++){const t=i/14;P.push({x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t-sag*Math.sin(Math.PI*t)});}
+  for(let i=0;i<=24;i++){P.push(at(c2,r2,th-b+2*b*i/24));}
+  const C=at(c2,r2,th+b),D=at(c1,r1,th+b);
+  for(let i=1;i<14;i++){const t=i/14;P.push({x:C.x+(D.x-C.x)*t,y:C.y+(D.y-C.y)*t-sag*0.6*Math.sin(Math.PI*t)});}
+  return {pts:P.map(p=>new THREE.Vector3(p.x,p.y,PZ)),c1,c2,th,b,r1,r2};
+}
+function rebuildBelt(mx,sag){
+  const key=mx.toFixed(4)+'|'+sag.toFixed(4)+'|'+beltMat.uuid;
+  if(key===lastBelt)return;lastBelt=key;
+  if(beltMesh){scene.remove(beltMesh);beltMesh.geometry.dispose();}
+  const {pts}=beltPts(mx,sag);
+  beltMesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),200,0.0075,6,true),beltMat);
+  beltMesh.castShadow=true;scene.add(beltMesh);
+}
+// spare belt in hand area (on chariot top shelf, beside casing front)
+const spare=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.007,6,48),mBeltNew);spare.rotation.x=Math.PI/2;spare.position.set(0.25,0.66,0.47);scene.add(spare);
+const tray=box(0.36,0.02,0.2,mSteel,0.25,0.645,0.45);
+const oldBeltOnTray=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.007,6,48),mBeltOld);oldBeltOnTray.rotation.x=Math.PI/2;oldBeltOnTray.position.set(0.25,0.665,0.43);oldBeltOnTray.visible=false;scene.add(oldBeltOnTray);
+box(0.02,0.02,0.12,mSteel,0.25,0.645,0.37);
+
+// alignment ruler + deflection arrow
+const ruler=new THREE.Mesh(new THREE.BoxGeometry(1,0.012,0.004),M(0x2e7d32,{emissive:0x0f3d13}));ruler.visible=false;scene.add(ruler);
+let defArrow=null;
+
+// ---------- belt guard
+const guard=new THREE.Group();scene.add(guard);
+const gBox=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.5,0.1),mGuard);guard.add(gBox);
+edges(gBox,0xb88a00);
+for(let i=0;i<6;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.006,0.004),M(0xb88a00));s.position.set(0,-0.22+i*0.09,0.051);guard.add(s);}
+const GUARD_ON=new THREE.Vector3(0.21,0.92,0.18),GUARD_OFF=new THREE.Vector3(0.62,0.26,0.75);
+
+// ---------- doors
+function door(w,h,mat,frameCol){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.015),mat);p.castShadow=mat!==mPoly;g.add(p);
+  const e=edges(p,frameCol);return {g,p};}
+const doorF=door(0.48,0.6,M(0xaeb7c0,{metalness:.45}),0x6b7680);
+doorF.p.position.set(0.24,0,0);const doorFPivot=new THREE.Group();doorFPivot.position.set(-0.58,0.975,0.31);doorFPivot.add(doorF.g);scene.add(doorFPivot);
+box(0.03,0.12,0.03,mDark,0.43,0,0.02,doorF.g);
+[0.2,-0.2].forEach(y=>cylZ(0.014,0.02,mDark,0.43,y,0.015,doorF.g));
+const doorV=door(0.6,0.6,mPoly,0x6b7680);
+doorV.p.position.set(-0.3,0,0);const doorVPivot=new THREE.Group();doorVPivot.position.set(0.55,0.975,0.31);doorVPivot.add(doorV.g);scene.add(doorVPivot);
+box(0.03,0.12,0.03,mDark,-0.56,0,0.02,doorV.g);
+// frame bars for poly door
+box(0.6,0.02,0.02,mSteel,-0.3,0.29,0,doorV.g);box(0.6,0.02,0.02,mSteel,-0.3,-0.29,0,doorV.g);
+box(0.02,0.6,0.02,mSteel,-0.59,0,0,doorV.g);box(0.02,0.6,0.02,mSteel,-0.01,0,0,doorV.g);
+// warning label on poly door
+(function(){const cv=document.createElement('canvas');cv.width=256;cv.height=224;const x=cv.getContext('2d');
+  x.fillStyle='#ffd400';x.beginPath();x.moveTo(128,8);x.lineTo(248,214);x.lineTo(8,214);x.closePath();x.fill();x.lineWidth=10;x.strokeStyle='#111';x.stroke();
+  x.fillStyle='#111';x.font='bold 120px sans-serif';x.textAlign='center';x.fillText('!',128,190);
+  const t=new THREE.CanvasTexture(cv);const m=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.07),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(-0.08,0.22,0.009);doorV.g.add(m);})();
+
+// ---------- control cabinet
+box(0.15,0.035,0.06,mFrame,0.68,0.645,0);
+box(0.05,0.36,0.05,mFrame,0.75,0.83,0);
+box(0.26,0.42,0.12,M(0xdfe3e8),0.75,1.06,0.01);
+const panelCv=document.createElement('canvas');panelCv.width=520;panelCv.height=840;
+const panelTex=new THREE.CanvasTexture(panelCv);panelTex.anisotropy=4;
+const panelFace=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.42),new THREE.MeshBasicMaterial({map:panelTex}));panelFace.position.set(0.75,1.06,0.0711);scene.add(panelFace);
+// repair switch
+box(0.1,0.12,0.06,mYellow,0.75,0.74,0.05);
+const swFaceCv=document.createElement('canvas');swFaceCv.width=200;swFaceCv.height=240;
+(function(){const x=swFaceCv.getContext('2d');x.fillStyle='#f2c230';x.fillRect(0,0,200,240);x.fillStyle='#111';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText('0',40,50);x.fillText('I',160,50);x.font='bold 18px sans-serif';x.fillText('INTERRUPTEUR',100,215);x.fillText('DE PROXIMITÉ',100,236);})();
+const swFace=new THREE.Mesh(new THREE.PlaneGeometry(0.1,0.12),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(swFaceCv)}));swFace.position.set(0.75,0.74,0.0805);scene.add(swFace);
+const handle=new THREE.Group();handle.position.set(0.75,0.745,0.09);scene.add(handle);
+box(0.018,0.075,0.02,mRed,0,0,0,handle);cylZ(0.022,0.012,mRed,0,0,-0.008,handle);
+const padlock=new THREE.Group();padlock.position.set(0.75,0.685,0.1);scene.add(padlock);padlock.visible=false;
+box(0.03,0.032,0.014,mRed,0,-0.02,0,padlock);
+const shackle=new THREE.Mesh(new THREE.TorusGeometry(0.01,0.0025,8,16,Math.PI),mSteel);shackle.position.y=-0.004;padlock.add(shackle);
+const tag=new THREE.Mesh(new THREE.PlaneGeometry(0.035,0.05),new THREE.MeshBasicMaterial({color:0xc62828,side:THREE.DoubleSide}));tag.position.set(0.03,-0.05,0);padlock.add(tag);
+
+// ---------- hotspots
+const MARKS=[
+ [1,'Chariot mobile','Roulettes Ø 100, deux freinées. Le module se déplace de la salle à la serre.',[0.55,0.05,0.36]],
+ [2,'Grille d\'aspiration','Entrée d\'air. À contrôler : propreté, corps étrangers.',[-0.62,0.97,0.15]],
+ [3,'Porte d\'accès filtre','Fermetures ¼ de tour, contact de porte qui arrête le ventilateur à l\'ouverture.',[-0.3,1.18,0.32]],
+ [4,'Filtre à air sur glissières','Cadre G4 592 × 490. Flèche bleue = sens de l\'air, à respecter au remontage.',[-0.33,1.22,0.02]],
+ [5,'Prises de pression ΔP','Mesure de la pression avant et après le filtre, reliée au manomètre.',[-0.45,1.4,-0.2]],
+ [6,'Ventilateur centrifuge','Entraîné par courroie. Contrôler bruit, vibrations, fixations.',[0.13,1.22,-0.1]],
+ [7,'Poulie du ventilateur','Ø 200. Contrôler l\'usure des gorges et le marquage rouge (rotation).',[0.12,1.1,0.2]],
+ [8,'Courroie trapézoïdale','SPZ / A. Contrôler fissures, effilochage, glaçage et tension (flèche).',[0.26,0.95,0.2]],
+ [9,'Moteur électrique','Monté sur glissières tendeurs : on le déplace pour détendre ou tendre la courroie.',[0.34,0.88,-0.05]],
+ [10,'Vis de tension','Tourner la vis pour déplacer le moteur, puis bloquer les écrous de fixation.',[0.47,0.73,0.12]],
+ [11,'Carter de protection','Protège des pièces en rotation. À déposer uniquement après consignation.',[0.02,1.15,0.24]],
+ [12,'Porte ventilateur transparente','Polycarbonate : les apprentis voient la transmission en marche, en sécurité.',[0.47,1.22,0.33]],
+ [13,'Bouche de soufflage','Sortie d\'air (on peut y raccorder une gaine courte ou un ruban témoin).',[0.24,1.46,-0.1]],
+ [14,'Armoire de commande','Marche/Arrêt, voyants, compteur horaire, sélecteur à clé de simulation des pannes.',[0.75,1.29,0.08]],
+ [15,'Interrupteur de proximité','Cadenassable sur 0. Chaque apprenti pose son cadenas avant d\'intervenir.',[0.82,0.8,0.09]],
+ [16,'Manomètre différentiel','Lecture de la perte de charge du filtre. Zone rouge > 250 Pa = filtre à changer.',[0.85,1.16,0.08]],
+ [17,'Tiroirs de rangement','Courroies et filtres de rechange, clés, règle d\'alignement, EPI.',[0,0.5,0.37]],
+ [18,'Porte-document','Fiches de contrôle (une par apprenti) et notice du module.',[-0.63,0.45,0.05]],
+];
+const sprites=[];
+MARKS.forEach(([n,t,d,p])=>{
+  const cv=document.createElement('canvas');cv.width=cv.height=96;const x=cv.getContext('2d');
+  x.fillStyle='#0b5cad';x.beginPath();x.arc(48,48,42,0,Math.PI*2);x.fill();x.lineWidth=6;x.strokeStyle='#fff';x.stroke();
+  x.fillStyle='#fff';x.font='bold 44px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,48,51);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false}));
+  s.scale.set(0.045,0.045,1);s.position.set(...p);s.renderOrder=999;s.userData={n,t,d};scene.add(s);sprites.push(s);
+});
+const marksUl=document.getElementById('marks');
+MARKS.forEach(([n,t,d,p])=>{const li=document.createElement('li');li.innerHTML=`<b>${n}</b><div>${t}<small>${d}</small></div>`;li.onclick=()=>focusOn(new THREE.Vector3(...p),n);marksUl.appendChild(li);});
+
+// ---------- state
+const S={run:false,sw:true,lock:false,belt:'tendue',beltNew:false,filterOut:false,filterNew:true,aspire:false,epi:false,
+  faults:{filtre:false,courroie:false,thermique:false},hours:1234.5};
+const T={doorF:0,doorV:0,guard:0,mx:MX_T,filter:0,sw:1};
+const A=Object.assign({},T);
+let fanSpeed=0,motorSpeed=0,fanAng=0,motorAng=0,dP=0;
+
+// ---------- procedures
+const PROC_C=[['arret','Arrêter l\'installation (bouton Arrêt)'],['consigner','Consigner : interrupteur de proximité sur 0 + cadenas'],['verif','Vérifier l\'absence de démarrage (essai)'],['epi','Mettre les EPI et baliser le poste'],['porteV','Ouvrir la porte du ventilateur'],['carter','Déposer le carter de protection'],['detendre','Détendre le moteur (vis de tension)'],['retirer','Retirer la courroie usée sans forcer'],['aligne','Contrôler les poulies et l\'alignement (règle)'],['poser','Poser la courroie neuve dans les gorges'],['tendre','Tendre la courroie et bloquer le moteur'],['fleche','Contrôler la flèche (≈ 4–5 mm ici)'],['remonter','Reposer le carter et fermer la porte'],['deconsigner','Retirer le cadenas, interrupteur sur I'],['essai','Remettre en marche et contrôler (bruit, voyants)']];
+const PROC_F=[['arret','Arrêter l\'installation'],['consigner','Consigner (0 + cadenas)'],['porteF','Ouvrir la porte filtre'],['sortir','Sortir le filtre encrassé'],['aspirer','Aspirer le caisson et les glissières'],['inserer','Insérer le filtre neuf (flèche dans le sens de l\'air)'],['fermerF','Fermer la porte filtre'],['deconsigner','Déconsigner'],['dp','Remettre en marche et relever la ΔP (< 150 Pa)']];
+const PROC_K=[['k_voyants','Relever l\'état des voyants (Marche, Défauts)'],['k_dp','Lire la ΔP du filtre sur le manomètre'],['k_heures','Noter le compteur horaire'],['k_bruit','Écouter : bruits, vibrations, sifflement de courroie'],['k_courroie','Contrôle visuel de la courroie à travers la porte'],['k_grille','Contrôler la grille d\'aspiration et la bouche de soufflage']];
+const done=new Set();
+function renderProc(){[['procC',PROC_C],['procF',PROC_F],['procK',PROC_K]].forEach(([id,L])=>{
+  const ol=document.getElementById(id);ol.innerHTML='';L.forEach(([k,t])=>{const li=document.createElement('li');li.textContent=t;if(done.has(k))li.className='done';
+    if(id==='procK'){li.style.cursor='pointer';li.title='Cliquer pour cocher';li.onclick=()=>{done.has(k)?done.delete(k):done.add(k);renderProc();};}
+    ol.appendChild(li);});});}
+function tick(k){if(!done.has(k)){done.add(k);renderProc();}}
+renderProc();
+
+// ---------- toast
+const toastEl=document.getElementById('toast');let toastT=0;
+function toast(msg,kind){toastEl.textContent=msg;toastEl.className='show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.className='',3600);}
+
+// ---------- actions
+const doorsClosed=()=>T.doorF===0&&T.doorV===0&&T.guard===0;
+const ACT={
+ marche(){ if(!S.sw||S.lock)return toast('Installation consignée : impossible de démarrer.','bad');
+   if(!doorsClosed())return toast('Démarrage bloqué : porte ouverte ou carter déposé.','bad');
+   S.run=true;toast('Installation en marche.','ok');
+   if(done.has('deconsigner')){if(done.has('remonter'))tick('essai');if(done.has('fermerF'))tick('dp');}},
+ arret(){S.run=false;tick('arret');toast('Installation arrêtée. Pensez à consigner avant d\'intervenir.');},
+ switch(){ if(S.lock)return toast('Le cadenas bloque l\'interrupteur sur 0.','bad');
+   S.sw=!S.sw;T.sw=S.sw?1:0;if(!S.sw){S.run=false;toast('Interrupteur de proximité sur 0.');}else{toast('Interrupteur de proximité sur I.');if(done.has('consigner'))tick('deconsigner');}},
+ cadenas(){ if(S.lock){S.lock=false;toast('Cadenas retiré. Mettez l\'interrupteur sur I pour déconsigner.');return;}
+   if(S.sw)return toast('Mettez d\'abord l\'interrupteur de proximité sur 0.','bad');
+   S.lock=true;tick('consigner');toast('Consignation : interrupteur sur 0 + cadenas personnel.','ok');},
+ verif(){ if(S.lock){tick('verif');toast('Essai de démarrage : rien ne tourne → consignation efficace.','ok');}
+   else if(!S.sw)toast('Interrupteur sur 0, mais sans cadenas quelqu\'un peut le remettre !','bad');
+   else toast('L\'installation n\'est pas consignée.','bad');},
+ epi(){S.epi=!S.epi;cones.visible=S.epi;if(S.epi){tick('epi');toast('Gants, lunettes : OK. Poste fermé et balisé.','ok');}else toast('Balisage retiré.');},
+ porteV(){ if(T.doorV){T.doorV=0;if(T.guard===0&&done.has('carter')&&S.belt==='tendue')tick('remonter');return;}
+   if(S.run){S.run=false;toast('Contact de porte : arrêt d\'urgence du ventilateur. Procédure correcte : Arrêt + consignation !','bad');}
+   T.doorV=1;tick('porteV');},
+ porteF(){ if(T.doorF){ if(S.filterOut)return toast('Remettez le filtre avant de fermer la porte.','bad'); T.doorF=0; if(done.has('inserer'))tick('fermerF');return;}
+   if(S.run){S.run=false;toast('Contact de porte : arrêt d\'urgence du ventilateur. Procédure correcte : Arrêt + consignation !','bad');}
+   T.doorF=1;tick('porteF');},
+ carter(){ if(T.guard){ if(S.belt!=='tendue')return toast('Terminez le travail sur la courroie avant de reposer le carter.','bad'); T.guard=0;toast('Carter reposé.');return;}
+   if(!S.lock)return toast('Consignez avant de déposer le carter !','bad');
+   if(!T.doorV)return toast('Ouvrez d\'abord la porte du ventilateur.','bad');
+   T.guard=1;tick('carter');},
+ detendre(){ if(!S.lock)return toast('Consignez avant d\'intervenir !','bad'); if(!T.guard)return toast('Déposez d\'abord le carter.','bad');
+   T.mx=MX_L;if(S.belt==='tendue')S.belt='detendue';tick('detendre');toast('Écrous desserrés, moteur avancé avec la vis de tension.');},
+ tendre(){ if(!S.lock)return toast('Consignez avant d\'intervenir !','bad'); if(!T.guard)return toast('Déposez d\'abord le carter.','bad');
+   if(S.belt==='retiree')return toast('Posez d\'abord la courroie neuve.','bad');
+   T.mx=MX_T;S.belt='tendue';if(done.has('poser'))tick('tendre');toast('Courroie tendue, écrous du moteur bloqués. Contrôlez la flèche.');},
+ retirer(){ if(!T.guard)return toast('Déposez d\'abord le carter.','bad');
+   if(S.belt==='retiree')return toast('La courroie est déjà retirée.');
+   if(T.mx>MX_L+0.01)return toast('Ne jamais forcer la courroie sur la poulie : détendez d\'abord le moteur.','bad');
+   S.belt='retiree';oldBeltOnTray.visible=true;tick('retirer');toast('Courroie usée retirée et posée sur le plateau.');},
+ poser(){ if(S.belt!=='retiree')return toast('Retirez d\'abord la courroie usée.','bad');
+   S.belt='detendue';S.beltNew=true;S.faults.courroie=false;document.querySelector('[data-f=courroie]').checked=false;spare.visible=false;tick('poser');toast('Courroie neuve posée dans les gorges. Tendez-la maintenant.');},
+ aligne(){ if(!T.guard)return toast('Déposez d\'abord le carter.','bad'); showRuler();tick('aligne');toast('Règle posée sur les faces des poulies : alignement correct.','ok');},
+ fleche(){ if(!T.guard)return toast('Déposez d\'abord le carter.','bad'); if(S.belt!=='tendue')return toast('La courroie doit être tendue pour contrôler la flèche.','bad');
+   showDeflection();tick('fleche');toast('Appuyer au milieu du brin : flèche ≈ 4–5 mm (≈ 16 mm par mètre d\'entraxe).','ok');},
+ sortir(){ if(!S.lock)return toast('Consignez avant d\'intervenir !','bad'); if(!T.doorF)return toast('Ouvrez d\'abord la porte filtre.','bad');
+   if(S.filterOut)return toast('Le filtre est déjà sorti.'); S.filterOut=true;T.filter=1;tick('sortir');toast('Filtre sorti. Mettez-le directement dans un sac (poussières).');},
+ aspirer(){ if(!S.filterOut)return toast('Sortez d\'abord le filtre.','bad'); S.aspire=true;tick('aspirer');toast('Caisson et glissières aspirés (aspirateur à sec).','ok');},
+ inserer(){ if(!S.filterOut)return toast('Sortez d\'abord le filtre usagé.','bad');
+   if(!S.aspire)toast('Conseil : aspirez le caisson avant de remettre un filtre neuf.');
+   S.filterOut=false;S.filterNew=true;S.faults.filtre=false;document.querySelector('[data-f=filtre]').checked=false;T.filter=0;tick('inserer');
+   if(S.aspire)toast('Filtre neuf inséré, flèche dans le sens de l\'air.','ok');},
+ reset(){location.hash='';Object.assign(S,{run:false,sw:true,lock:false,belt:'tendue',beltNew:false,filterOut:false,filterNew:true,aspire:false,epi:false,faults:{filtre:false,courroie:false,thermique:false}});
+   Object.assign(T,{doorF:0,doorV:0,guard:0,mx:MX_T,filter:0,sw:1});cones.visible=false;spare.visible=true;oldBeltOnTray.visible=false;
+   document.querySelectorAll('[data-f]').forEach(c=>c.checked=false);done.clear();renderProc();toast('Module réinitialisé.');}
+};
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>ACT[b.dataset.a]()));
+document.querySelectorAll('[data-f]').forEach(c=>c.addEventListener('change',()=>{S.faults[c.dataset.f]=c.checked;
+  if(c.dataset.f==='filtre'&&c.checked)S.filterNew=false;
+  toast(c.checked?'Panne simulée activée (visible seulement en marche).':'Panne simulée désactivée.');}));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));}));
+document.getElementById('vCoupe').addEventListener('change',e=>{const o=e.target.checked?0.12:1;[mTop,mBack].forEach(m=>{m.opacity=o;m.depthWrite=o===1;m.needsUpdate=true;});});
+document.getElementById('vMarks').addEventListener('change',e=>sprites.forEach(s=>s.visible=e.target.checked));
+document.getElementById('vRot').addEventListener('change',e=>{controls.autoRotate=e.target.checked;controls.autoRotateSpeed=1.2;});
+
+let rulerT=0;
+function showRuler(){const ax=FAN.x,bx=A.mx;const z=PZ+0.02;const len=Math.hypot(bx-ax,MY-FAN.y)+0.3;
+  ruler.geometry.dispose();ruler.geometry=new THREE.BoxGeometry(len,0.012,0.004);
+  ruler.position.set((ax+bx)/2,(FAN.y+MY)/2,z);ruler.rotation.z=Math.atan2(MY-FAN.y,bx-ax);ruler.visible=true;rulerT=4;}
+let defT=0;
+function showDeflection(){if(defArrow)scene.remove(defArrow);
+  const {c1,c2,th,b,r1,r2}=beltPts(A.mx,0);
+  const C={x:c2.x+r2*Math.cos(th+b),y:c2.y+r2*Math.sin(th+b)},D={x:c1.x+r1*Math.cos(th+b),y:c1.y+r1*Math.sin(th+b)};
+  const mid=new THREE.Vector3((C.x+D.x)/2,(C.y+D.y)/2,PZ+0.01);const n=new THREE.Vector3(Math.cos(th+b),Math.sin(th+b),0);
+  defArrow=new THREE.ArrowHelper(n.clone().negate(),mid.clone().add(n.clone().multiplyScalar(0.13)),0.12,0xd32f2f,0.035,0.022);
+  scene.add(defArrow);defT=4;}
+
+// ---------- panel drawing
+function drawPanel(){
+  const x=panelCv.getContext('2d');const W=520,H=840;
+  x.fillStyle='#dfe3e8';x.fillRect(0,0,W,H);x.strokeStyle='#9aa5b1';x.lineWidth=8;x.strokeRect(4,4,W-8,H-8);
+  x.fillStyle='#0b5cad';x.fillRect(4,4,W-8,64);x.fillStyle='#fff';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText('SFB ROMANDIE – VENTILATION',W/2,46);
+  // gauge
+  const gx=260,gy=240,gr=125;x.fillStyle='#fff';x.beginPath();x.arc(gx,gy,gr+12,0,Math.PI*2);x.fill();x.lineWidth=6;x.strokeStyle='#333';x.stroke();
+  const a0=Math.PI*0.75,a1=Math.PI*2.25;const ang=v=>a0+(a1-a0)*v/500;
+  x.lineWidth=16;x.strokeStyle='#e53935';x.beginPath();x.arc(gx,gy,gr-12,ang(250),ang(500));x.stroke();
+  x.strokeStyle='#43a047';x.beginPath();x.arc(gx,gy,gr-12,ang(0),ang(150));x.stroke();
+  x.strokeStyle='#fbc02d';x.beginPath();x.arc(gx,gy,gr-12,ang(150),ang(250));x.stroke();
+  x.fillStyle='#111';x.font='bold 20px sans-serif';x.lineWidth=3;x.strokeStyle='#111';
+  for(let v=0;v<=500;v+=50){const a=ang(v);x.beginPath();x.moveTo(gx+Math.cos(a)*(gr-24),gy+Math.sin(a)*(gr-24));x.lineTo(gx+Math.cos(a)*(gr-2),gy+Math.sin(a)*(gr-2));x.stroke();
+    if(v%100===0)x.fillText(v,gx+Math.cos(a)*(gr-48),gy+Math.sin(a)*(gr-48)+7);}
+  x.font='bold 22px sans-serif';x.fillText('ΔP filtre (Pa)',gx,gy+62);
+  x.font='bold 30px monospace';x.fillText(Math.round(dP),gx,gy+100);
+  const na=ang(Math.min(500,dP));x.strokeStyle='#c62828';x.lineWidth=6;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+Math.cos(na)*(gr-20),gy+Math.sin(na)*(gr-20));x.stroke();
+  x.fillStyle='#333';x.beginPath();x.arc(gx,gy,12,0,Math.PI*2);x.fill();
+  // lamps
+  const lamps=[['Marche','#2e7d32',motorSpeed>0.05],['Déf. moteur','#d32f2f',S.faults.thermique&&S.run],['Filtre','#f57c00',dP>250],['Débit','#d32f2f',motorSpeed>0.5&&fanSpeed<0.5]];
+  lamps.forEach(([l,c,on],i)=>{const cx=75+i*123,cy=470;
+    x.fillStyle='#555';x.beginPath();x.arc(cx,cy,36,0,Math.PI*2);x.fill();
+    x.fillStyle=on?c:'#6b6f74';x.beginPath();x.arc(cx,cy,28,0,Math.PI*2);x.fill();
+    if(on){x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.arc(cx-8,cy-9,9,0,Math.PI*2);x.fill();}
+    x.fillStyle='#111';x.font='bold 19px sans-serif';x.fillText(l,cx,cy+62);});
+  // buttons
+  [['I','#2e7d32','Marche',160],['O','#c62828','Arrêt',360]].forEach(([s,c,l,cx])=>{
+    x.fillStyle='#333';x.beginPath();x.arc(cx,620,44,0,Math.PI*2);x.fill();x.fillStyle=c;x.beginPath();x.arc(cx,620,35,0,Math.PI*2);x.fill();
+    x.fillStyle='#fff';x.font='bold 34px sans-serif';x.fillText(s,cx,632);x.fillStyle='#111';x.font='bold 20px sans-serif';x.fillText(l,cx,690);});
+  // hour counter
+  x.fillStyle='#111';x.fillRect(40,730,270,60);x.fillStyle='#e8f5e9';x.font='bold 34px monospace';x.textAlign='left';
+  x.fillText(S.hours.toFixed(1).padStart(8,'0'),56,773);x.font='bold 22px sans-serif';x.fillStyle='#e8f5e9';x.fillText('h',280,773);
+  x.textAlign='center';x.fillStyle='#111';x.font='16px sans-serif';x.fillText('Compteur horaire',175,815);
+  // key selector
+  x.fillStyle='#333';x.beginPath();x.arc(420,760,34,0,Math.PI*2);x.fill();x.fillStyle='#c0c4c8';x.beginPath();x.arc(420,760,24,0,Math.PI*2);x.fill();
+  x.fillStyle='#333';x.fillRect(416,742,8,36);x.fillStyle='#111';x.font='bold 16px sans-serif';x.fillText('Pannes (clé)',420,815);
+  panelTex.needsUpdate=true;
+}
+
+// ---------- status overlay
+const statusEl=document.getElementById('status');
+function drawStatus(){
+  const beltTxt={tendue:'tendue',detendue:'détendue',retiree:'retirée'}[S.belt];
+  statusEl.innerHTML=`État : <span style="color:${motorSpeed>0.05?'#2e7d32':'#5b6675'}">${motorSpeed>0.05?'en marche':'à l\'arrêt'}</span><br>
+  Consignation : <span style="color:${S.lock?'#2e7d32':'#b3261e'}">${S.lock?'oui (0 + cadenas)':(S.sw?'non':'interrupteur sur 0, sans cadenas')}</span><br>
+  Courroie : <span>${beltTxt}${S.beltNew?' (neuve)':''}</span> · Filtre : <span>${S.filterOut?'sorti':(S.filterNew&&!S.faults.filtre?'propre':'encrassé')}</span>`;
+}
+
+// ---------- focus & picking
+let focusAnim=null;
+function focusOn(p,n){const off=camera.position.clone().sub(controls.target).normalize().multiplyScalar(1.1);
+  focusAnim={t:0,fromT:controls.target.clone(),toT:p.clone(),fromP:camera.position.clone(),toP:p.clone().add(off)};
+  const s=sprites.find(s=>s.userData.n===n);if(s)setTimeout(()=>showTip(s),650);}
+const tip=document.getElementById('tip');let tipSprite=null;
+function showTip(s){tipSprite=s;tip.innerHTML=`<b>${s.userData.n}. ${s.userData.t}</b>${s.userData.d}`;tip.style.display='block';}
+const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();let downAt=null;
+canvas.addEventListener('pointerdown',e=>downAt=[e.clientX,e.clientY]);
+canvas.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;
+  const r=canvas.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(sprites.filter(s=>s.visible));
+  if(hit.length)showTip(hit[0].object);else{tip.style.display='none';tipSprite=null;}});
+
+// ---------- loop
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);resize();
+const clock=new THREE.Clock();let panelAcc=1;
+function loop(){
+  const dt=Math.min(0.05,clock.getDelta());
+  for(const k in T){A[k]+=(T[k]-A[k])*Math.min(1,dt*(k==='mx'?2.2:3.5));}
+  doorFPivot.rotation.y=-A.doorF*1.75;
+  doorVPivot.rotation.y=A.doorV*1.75;
+  guard.position.lerpVectors(GUARD_ON,GUARD_OFF,A.guard);
+  guard.position.y+=Math.sin(Math.PI*A.guard)*0.35;
+  guard.rotation.y=A.guard*0.6;
+  filter.position.z=A.filter*0.72;
+  motor.position.set(A.mx,MY,0);
+  handle.rotation.z=(1-A.sw)*(-Math.PI/2);
+  padlock.visible=S.lock;
+  // speeds
+  const motorOn=S.run&&S.sw&&!S.faults.thermique;
+  const beltFactor=S.belt==='tendue'?(S.faults.courroie?0.1:1):S.belt==='detendue'?0.35:0;
+  motorSpeed+=((motorOn?1:0)-motorSpeed)*dt*1.5;
+  fanSpeed+=((motorOn?beltFactor:0)-fanSpeed)*dt*1.2;
+  motorAng-=motorSpeed*dt*40;fanAng-=fanSpeed*dt*40*(R2/R1);
+  motorPulley.rotation.z=motorAng;fanPulley.rotation.z=fanAng;
+  const dirty=S.faults.filtre||!S.filterNew;
+  const dTarget=S.filterOut?0:fanSpeed*(dirty?330:95);
+  dP+=(dTarget-dP)*dt*2;
+  if(motorSpeed>0.5)S.hours+=dt*0.02;
+  mMedia.color.setHex(dirty?0x8c8170:0xf2efe6);
+  // belt
+  beltMat=S.beltNew?mBeltNew:(S.faults.courroie?mBeltBad:mBeltOld);
+  if(S.belt==='retiree'){if(beltMesh){beltMesh.visible=false;}}
+  else{rebuildBelt(A.mx,Math.max(0,(MX_T-A.mx))*0.75);beltMesh.visible=true;}
+  if(rulerT>0){rulerT-=dt;if(rulerT<=0)ruler.visible=false;}
+  if(defT>0){defT-=dt;if(defT<=0&&defArrow){scene.remove(defArrow);defArrow=null;}}
+  if(focusAnim){focusAnim.t=Math.min(1,focusAnim.t+dt*1.6);const e=1-Math.pow(1-focusAnim.t,3);
+    controls.target.lerpVectors(focusAnim.fromT,focusAnim.toT,e);camera.position.lerpVectors(focusAnim.fromP,focusAnim.toP,e);if(focusAnim.t>=1)focusAnim=null;}
+  controls.update();
+  panelAcc+=dt;if(panelAcc>0.15){panelAcc=0;drawPanel();drawStatus();}
+  if(tipSprite){const v=tipSprite.position.clone().project(camera);const r=canvas.getBoundingClientRect();
+    tip.style.left=Math.min(r.width-270,(v.x+1)/2*r.width+14)+'px';tip.style.top=((1-v.y)/2*r.height-10)+'px';}
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+drawPanel();drawStatus();loop();
+})();
+</script>
+</body>
+</html>
