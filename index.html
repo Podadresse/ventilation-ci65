@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel moyen pour quel feu</title>
+<style>
+/* VOICE  exercice de cours, clair et vivant, pour apprentis et candidats art. 32
+   IDEA   l'aire d'exercice incendie : un feu allumé, le râtelier d'extincteurs à côté
+   PICTURE la scène du feu en grand, animée : le moyen choisi entre, projette son agent, le feu réagit
+   COLOUR blanc, encre noire, orange SFB #F07F3C en aplats, bleu SFB #0080C9 pour « éteint », rouge extincteur pour « danger »
+   TYPE   Aptos, repli Calibri puis Arial (charte SFB Romandie)
+   LAYOUT ordinateur : scène et verdict à gauche, extincteurs à droite, tableau dessous ; téléphone : tout empilé */
+:root{color-scheme:light;--or:#F07F3C;--bl:#0080C9;--gr:#646363;--li:#C6C6C6;--rd:#B3261E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff;color:#000}
+body{font:16px/1.5 Aptos,Calibri,Arial,sans-serif;overflow-x:clip}
+button{font-family:inherit;color:#000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px max(4vw,16px) 0;max-width:1280px;margin:0 auto}
+.top img{width:220px;max-width:60%;height:auto;display:block;margin-bottom:14px}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--gr);font-size:17px}
+.rule{height:6px;background:var(--or);margin-top:16px}
+</style>
+<header>
+<div class="top">
+<img src="logo.png" alt="SFB Romandie – Association suisse des agents d'exploitation, Section Suisse romande" width="220" height="37">
+<h1>Quel moyen pour quel feu ?</h1>
+<p class="lead">Choisissez un feu, puis un moyen d'extinction. Donnez votre pronostic, regardez ce qui se passe, puis lisez pourquoi.</p>
+</div>
+<div class="rule"></div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px);max-width:1280px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border:1.5px solid var(--li);border-radius:8px;background:#fff;font-size:15px;cursor:pointer}
+.tab b{display:grid;place-items:center;width:36px;height:36px;background:var(--or);border-radius:5px;font-size:20px}
+.tab[aria-selected=true]{border-color:#000;box-shadow:inset 0 0 0 1px #000}
+.tab:disabled,.tool:disabled,.cell:disabled{cursor:wait}
+#cap{margin:0 0 8px;font-size:20px;line-height:1.3}
+.scene{width:100%;height:auto;display:block;border:1px solid var(--li);border-radius:10px;background:#F7F5F2}
+.shake{animation:sh .45s linear}
+@keyframes sh{20%{transform:translate(-6px,2px)}40%{transform:translate(6px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(4px,0)}}
+.fk{animation:fk .55s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes fk{to{transform:scale(.9,1.12)}}
+.verdict{margin-top:12px;border:2px solid var(--li);border-radius:10px;padding:12px 16px;min-height:120px;background:#fff}
+.verdict.ok{border-color:var(--bl);background:#EAF4FB}
+.verdict.danger{border-color:var(--rd);background:#FBECEA}
+.verdict.no{border-color:var(--gr);background:#F3F3F3}
+.verdict.cond{border-color:var(--or);background:#FEF1E8}
+.verdict.q{background:#FAFAFA}
+.vt{margin:0;font-size:20px;font-weight:700;display:flex;gap:10px;align-items:center;line-height:1.25}
+.sym{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #000;font-size:18px}
+.ok .sym{border-color:var(--bl);color:var(--bl)}
+.danger .sym{border-color:var(--rd);color:var(--rd)}
+.vx{margin:6px 0 0}
+.vs{margin:6px 0 0;font-size:13px;color:var(--gr)}
+.vk{margin:0 0 4px;font-size:14px;color:var(--gr)}
+.vp{margin:8px 0 0;font-size:15px;font-weight:600}
+.ask{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.ask button{min-height:44px;padding:8px 18px;border:2px solid #000;border-radius:8px;background:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.ask button:first-child{border-color:var(--bl)}
+.ask button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.tools h2{font-size:20px;margin:0 0 2px}
+.tools .hint{margin:0 0 10px;color:var(--gr);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tool{position:relative;display:flex;align-items:center;gap:8px;min-height:78px;padding:6px 26px 6px 6px;border:1.5px solid var(--li);border-radius:8px;background:#fff;font-size:15px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer}
+.tool .ic{flex:none}
+.tool .ic svg{width:44px;height:60px;display:block}
+.tool:hover:not(:disabled),.tab:hover:not(:disabled){border-color:#000}
+.tool .bd{position:absolute;top:5px;right:8px;font-size:17px;font-weight:700}
+.tool[data-k=ok] .bd{color:var(--bl)}
+.tool[data-k=danger] .bd{color:var(--rd)}
+.tab:focus-visible,.tool:focus-visible,.cell:focus-visible,.btn:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+</style>
+<main class="wrap">
+<section aria-label="Scène du feu">
+<div class="tabs" role="tablist" aria-label="Choisir le feu"><button class="tab" id="f-A" data-f="A" role="tab"><b>A</b><span>Solides</span></button><button class="tab" id="f-B" data-f="B" role="tab"><b>B</b><span>Liquides</span></button><button class="tab" id="f-C" data-f="C" role="tab"><b>C</b><span>Gaz</span></button><button class="tab" id="f-D" data-f="D" role="tab"><b>D</b><span>Métaux</span></button><button class="tab" id="f-F" data-f="F" role="tab"><b>F</b><span>Graisses</span></button></div>
+<h2 id="cap">Feu A</h2>
+<svg id="sc" class="scene" viewBox="0 0 800 340" role="img" aria-label="Scène animée du feu"></svg>
+<div id="verdict" class="verdict" aria-live="polite"><p class="vt">Choisissez un moyen d'extinction.</p><p class="vx">Chaque essai remplit votre tableau, en bas de la page.</p></div>
+</section>
+<section class="tools" aria-label="Moyens d'extinction">
+<h2>Moyens d'extinction</h2>
+<p class="hint">Cliquez sur un moyen pour l'essayer sur le feu affiché.</p>
+<div class="grid" id="tools"><button class="tool" id="t-eau" data-t="eau"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M76,24 C104,24 108,60 102,108" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><rect x="95" y="106" width="13" height="24" rx="2" fill="#333" stroke="#000" stroke-width="2"/><rect x="30" y="40" width="56" height="112" rx="18" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="32" y="148" width="52" height="7" fill="#000"/><rect x="48" y="30" width="20" height="12" fill="#333" stroke="#000" stroke-width="2"/><rect x="40" y="18" width="40" height="13" rx="3" fill="#555" stroke="#000" stroke-width="2"/><rect x="52" y="7" width="40" height="6" rx="3" fill="#555" stroke="#000" stroke-width="2" transform="rotate(-8 52 10)"/><circle cx="34" cy="24" r="8" fill="#fff" stroke="#000" stroke-width="2"/><line x1="34" y1="24" x2="38" y2="19" stroke="#000" stroke-width="1.5"/><rect x="38" y="72" width="40" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="58" y="101" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#000">EAU</text></svg></span><span>Extincteur à eau</span></button><button class="tool" id="t-mousse" data-t="mousse"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M76,24 C104,24 108,60 102,108" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><rect x="95" y="106" width="13" height="24" rx="2" fill="#333" stroke="#000" stroke-width="2"/><rect x="30" y="40" width="56" height="112" rx="18" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="32" y="148" width="52" height="7" fill="#000"/><rect x="48" y="30" width="20" height="12" fill="#333" stroke="#000" stroke-width="2"/><rect x="40" y="18" width="40" height="13" rx="3" fill="#555" stroke="#000" stroke-width="2"/><rect x="52" y="7" width="40" height="6" rx="3" fill="#555" stroke="#000" stroke-width="2" transform="rotate(-8 52 10)"/><circle cx="34" cy="24" r="8" fill="#fff" stroke="#000" stroke-width="2"/><line x1="34" y1="24" x2="38" y2="19" stroke="#000" stroke-width="1.5"/><rect x="38" y="72" width="40" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="58" y="101" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#000">MOUSSE</text></svg></span><span>Eau avec additif ou mousse</span></button><button class="tool" id="t-abc" data-t="abc"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M76,24 C104,24 108,60 102,108" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><rect x="95" y="106" width="13" height="24" rx="2" fill="#333" stroke="#000" stroke-width="2"/><rect x="30" y="40" width="56" height="112" rx="18" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="32" y="148" width="52" height="7" fill="#000"/><rect x="48" y="30" width="20" height="12" fill="#333" stroke="#000" stroke-width="2"/><rect x="40" y="18" width="40" height="13" rx="3" fill="#555" stroke="#000" stroke-width="2"/><rect x="52" y="7" width="40" height="6" rx="3" fill="#555" stroke="#000" stroke-width="2" transform="rotate(-8 52 10)"/><circle cx="34" cy="24" r="8" fill="#fff" stroke="#000" stroke-width="2"/><line x1="34" y1="24" x2="38" y2="19" stroke="#000" stroke-width="1.5"/><rect x="38" y="72" width="40" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="58" y="95" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#000">POUDRE</text><text x="58" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#000">ABC</text></svg></span><span>Poudre ABC</span></button><button class="tool" id="t-co2" data-t="co2"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M76,24 C102,26 104,50 98,78" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><polygon points="90,78 104,78 114,130 80,130" fill="#333" stroke="#000" stroke-width="2"/><rect x="34" y="36" width="46" height="118" rx="14" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="36" y="148" width="42" height="7" fill="#000"/><rect x="48" y="30" width="20" height="12" fill="#333" stroke="#000" stroke-width="2"/><rect x="40" y="18" width="40" height="13" rx="3" fill="#555" stroke="#000" stroke-width="2"/><rect x="52" y="7" width="40" height="6" rx="3" fill="#555" stroke="#000" stroke-width="2" transform="rotate(-8 52 10)"/><rect x="37" y="72" width="40" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="58" y="101" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#000">CO2</text></svg></span><span>Extincteur à CO₂</span></button><button class="tool" id="t-pd" data-t="pd"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M76,24 C102,24 106,48 102,68" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><rect x="97" y="66" width="9" height="74" fill="#555" stroke="#000" stroke-width="2"/><rect x="93" y="138" width="17" height="9" fill="#333" stroke="#000" stroke-width="2"/><rect x="30" y="40" width="56" height="112" rx="18" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="32" y="148" width="52" height="7" fill="#000"/><rect x="48" y="30" width="20" height="12" fill="#333" stroke="#000" stroke-width="2"/><rect x="40" y="18" width="40" height="13" rx="3" fill="#555" stroke="#000" stroke-width="2"/><rect x="52" y="7" width="40" height="6" rx="3" fill="#555" stroke="#000" stroke-width="2" transform="rotate(-8 52 10)"/><circle cx="34" cy="24" r="8" fill="#fff" stroke="#000" stroke-width="2"/><line x1="34" y1="24" x2="38" y2="19" stroke="#000" stroke-width="1.5"/><rect x="38" y="72" width="40" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="58" y="95" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#000">POUDRE</text><text x="58" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#000">MÉTAUX</text></svg></span><span>Poudre pour métaux (D)</span></button><button class="tool" id="t-graisse" data-t="graisse"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M76,24 C102,24 106,48 102,68" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/><rect x="98" y="66" width="7" height="62" fill="#555" stroke="#000" stroke-width="2"/><path d="M93,128 L110,128 L114,142 L89,142 Z" fill="#333" stroke="#000" stroke-width="2"/><rect x="30" y="40" width="56" height="112" rx="18" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="32" y="148" width="52" height="7" fill="#000"/><rect x="48" y="30" width="20" height="12" fill="#333" stroke="#000" stroke-width="2"/><rect x="40" y="18" width="40" height="13" rx="3" fill="#555" stroke="#000" stroke-width="2"/><rect x="52" y="7" width="40" height="6" rx="3" fill="#555" stroke="#000" stroke-width="2" transform="rotate(-8 52 10)"/><circle cx="34" cy="24" r="8" fill="#fff" stroke="#000" stroke-width="2"/><line x1="34" y1="24" x2="38" y2="19" stroke="#000" stroke-width="1.5"/><rect x="38" y="72" width="40" height="50" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="58" y="101" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#000">GRAISSE</text></svg></span><span>Extincteur pour feux de graisse</span></button><button class="tool" id="t-couv" data-t="couv"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><circle cx="60" cy="16" r="7" fill="none" stroke="#000" stroke-width="3"/><rect x="20" y="24" width="80" height="104" rx="6" fill="#B3261E" stroke="#000" stroke-width="2"/><rect x="31" y="44" width="58" height="54" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M38,58 H82 M38,70 H82 M38,82 H82" stroke="#646363" stroke-width="3"/><rect x="30" y="126" width="15" height="26" rx="3" fill="#333" stroke="#000" stroke-width="2"/><rect x="75" y="126" width="15" height="26" rx="3" fill="#333" stroke="#000" stroke-width="2"/></svg></span><span>Couverture d'extinction</span></button><button class="tool" id="t-vanne" data-t="vanne"><span class="ic"><svg viewBox="0 0 120 162" aria-hidden="true"><path d="M25,160 V96 Q25,66 60,66 Q95,66 95,96 V160 Z" fill="#646363" stroke="#000" stroke-width="2"/><rect x="44" y="50" width="32" height="18" rx="3" fill="#333" stroke="#000" stroke-width="2"/><rect x="54" y="34" width="12" height="18" fill="#C6C6C6" stroke="#000" stroke-width="2"/><ellipse cx="60" cy="30" rx="24" ry="7" fill="#333" stroke="#000" stroke-width="2"/><path d="M28,16 A34,11 0 0 1 90,14" fill="none" stroke="#0080C9" stroke-width="4" stroke-linecap="round"/><polygon points="98,14 86,6 86,22" fill="#0080C9"/></svg></span><span>Fermer la vanne de gaz</span></button></div>
+</section>
+</main>
+
+<style>
+.band{padding:8px max(4vw,16px) 28px;max-width:1280px;margin:0 auto}
+.band h2{font-size:22px;margin:0 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}
+.row p{margin:0;color:var(--gr);font-size:15px}
+#count{font-weight:700;white-space:nowrap}
+.btn{min-height:44px;padding:8px 16px;border:1.5px solid #000;border-radius:8px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.btn.main{background:var(--or)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse}
+th,td{border:1px solid var(--li);padding:0}
+th{padding:6px 10px;text-align:left;font-size:14px;background:#FAFAFA;white-space:nowrap}
+thead th{background:var(--or);text-align:center;font-size:16px}
+.cell{display:block;width:100%;min-width:52px;height:42px;border:0;background:#fff;font-size:19px;font-weight:700;cursor:pointer}
+.cell:hover:not(:disabled){background:#F3F3F3}
+.c-ok{color:var(--bl)}
+.c-danger{color:var(--rd);background:#FBECEA}
+.c-cond{background:#FEF1E8}
+.c-q{color:var(--gr)}
+.ghost{opacity:.45}
+.legend{margin:10px 0 0;font-size:14px;color:var(--gr)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:8px 0 14px;max-width:760px}
+.stats div{border:1.5px solid var(--li);border-radius:10px;padding:10px 14px}
+.stats b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;white-space:nowrap}
+.stats span{font-size:14px;color:var(--gr)}
+.note{margin:8px 0 0;font-size:15px;color:var(--gr);max-width:70ch}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:#000}
+[hidden]{display:none!important}
+</style>
+<section class="band" aria-label="Votre tableau">
+<h2>Votre tableau</h2>
+<div class="row"><p>Il se remplit à chaque essai. Cliquez une case pour rejouer l'essai.</p><span id="count">0 / 40 essais</span></div>
+<div class="row"><button class="btn main" id="all">Afficher le corrigé</button><button class="btn" id="reset">Tout effacer</button></div>
+<div class="scroll"><table id="mx"></table></div>
+<p class="legend">✓ convient · ○ sous conditions · ✗ inefficace ou dangereux · ? à discuter · – sans objet</p>
+</section>
+
+<section class="band" aria-label="Mes résultats">
+<h2>Mes résultats</h2>
+<div class="stats">
+<div><b id="r-good">0 / 0</b><span>pronostics justes</span></div>
+<div><b id="r-dang">0</b><span>erreurs dangereuses (« oui » sur un cas dangereux)</span></div>
+<div><b id="r-n">0 / 40</b><span>essais</span></div>
+</div>
+<p class="note">Seul le premier pronostic de chaque essai compte. Les cas « sous conditions », « à discuter » et « sans objet » ne sont pas notés.</p>
+<p><a id="send" class="btn main" href="#" target="_blank" rel="noopener" hidden>Envoyer mes résultats</a></p>
+<p class="note" id="send-note" hidden></p>
+</section>
+
+<style>
+.foot{border-top:6px solid var(--or)}
+.foot .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px}
+.foot h3{font-size:17px;margin:16px 0 4px}
+.foot ul{margin:0;padding-left:20px}
+.foot .src{font-size:14px;color:var(--gr)}
+</style>
+<footer class="band foot">
+<div class="cols">
+<div>
+<h3>À retenir</h3>
+<ul>
+<li>Alerter le 118, sauver, puis éteindre, en veillant à sa propre sécurité.</li>
+<li>Un extincteur ne sert qu'aux débuts d'incendie. Dès que la fumée arrive à hauteur du nez, on sort.</li>
+<li>Un agent extincteur inadapté peut être inefficace, voire dangereux : lire l'étiquette.</li>
+</ul>
+</div>
+<div class="src">
+<h3>Sources</h3>
+<ul>
+<li>ECA Vaud, « Extincteurs : ce qu'il faut savoir » (consulté le 27.11.2026) et guide G06 (avril 2021).</li>
+<li>Suva, « Griller en toute sécurité avec un gril à gaz », 29.04.2025.</li>
+<li>Services de protection incendie de Lucerne, Nidwald, Obwald, Schwyz, Uri et Zoug : aide de travail sur les installations d'extinction, V.2, tableau d'aptitude des agents (traduit).</li>
+<li>Cours de protection incendie, Brandschutz Ettiswil AG, 23.10.2026 (affirmations du formateur).</li>
+<li>Norme NF EN 1869 « Couvertures anti-feu », résumé publié par l'AFNOR.</li>
+<li>Support de cours : classes de feu selon la norme EN 2, bouteilles de gaz en cas d'incendie.</li>
+</ul>
+</div>
+</div>
+</footer>
+
+<script>
+{
+const D = {"tools": [{"id": "eau", "name": "Extincteur à eau", "short": "Eau", "g": "<path d=\"M76,24 C104,24 108,60 102,108\" fill=\"none\" stroke=\"#222\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"95\" y=\"106\" width=\"13\" height=\"24\" rx=\"2\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"30\" y=\"40\" width=\"56\" height=\"112\" rx=\"18\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"32\" y=\"148\" width=\"52\" height=\"7\" fill=\"#000\"/><rect x=\"48\" y=\"30\" width=\"20\" height=\"12\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"40\" y=\"18\" width=\"40\" height=\"13\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"52\" y=\"7\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(-8 52 10)\"/><circle cx=\"34\" cy=\"24\" r=\"8\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"34\" y1=\"24\" x2=\"38\" y2=\"19\" stroke=\"#000\" stroke-width=\"1.5\"/><rect x=\"38\" y=\"72\" width=\"40\" height=\"50\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"58\" y=\"101\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#000\">EAU<\/text>", "tip": [101, 130], "fx": "water"}, {"id": "mousse", "name": "Eau avec additif ou mousse", "short": "Mousse", "g": "<path d=\"M76,24 C104,24 108,60 102,108\" fill=\"none\" stroke=\"#222\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"95\" y=\"106\" width=\"13\" height=\"24\" rx=\"2\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"30\" y=\"40\" width=\"56\" height=\"112\" rx=\"18\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"32\" y=\"148\" width=\"52\" height=\"7\" fill=\"#000\"/><rect x=\"48\" y=\"30\" width=\"20\" height=\"12\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"40\" y=\"18\" width=\"40\" height=\"13\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"52\" y=\"7\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(-8 52 10)\"/><circle cx=\"34\" cy=\"24\" r=\"8\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"34\" y1=\"24\" x2=\"38\" y2=\"19\" stroke=\"#000\" stroke-width=\"1.5\"/><rect x=\"38\" y=\"72\" width=\"40\" height=\"50\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"58\" y=\"101\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"8\" font-weight=\"700\" fill=\"#000\">MOUSSE<\/text>", "tip": [101, 130], "fx": "foam"}, {"id": "abc", "name": "Poudre ABC", "short": "Poudre ABC", "g": "<path d=\"M76,24 C104,24 108,60 102,108\" fill=\"none\" stroke=\"#222\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"95\" y=\"106\" width=\"13\" height=\"24\" rx=\"2\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"30\" y=\"40\" width=\"56\" height=\"112\" rx=\"18\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"32\" y=\"148\" width=\"52\" height=\"7\" fill=\"#000\"/><rect x=\"48\" y=\"30\" width=\"20\" height=\"12\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"40\" y=\"18\" width=\"40\" height=\"13\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"52\" y=\"7\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(-8 52 10)\"/><circle cx=\"34\" cy=\"24\" r=\"8\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"34\" y1=\"24\" x2=\"38\" y2=\"19\" stroke=\"#000\" stroke-width=\"1.5\"/><rect x=\"38\" y=\"72\" width=\"40\" height=\"50\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"58\" y=\"95\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"8\" font-weight=\"700\" fill=\"#000\">POUDRE<\/text><text x=\"58\" y=\"108\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#000\">ABC<\/text>", "tip": [101, 130], "fx": "powder"}, {"id": "co2", "name": "Extincteur à CO₂", "short": "CO₂", "g": "<path d=\"M76,24 C102,26 104,50 98,78\" fill=\"none\" stroke=\"#222\" stroke-width=\"5\" stroke-linecap=\"round\"/><polygon points=\"90,78 104,78 114,130 80,130\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"34\" y=\"36\" width=\"46\" height=\"118\" rx=\"14\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"36\" y=\"148\" width=\"42\" height=\"7\" fill=\"#000\"/><rect x=\"48\" y=\"30\" width=\"20\" height=\"12\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"40\" y=\"18\" width=\"40\" height=\"13\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"52\" y=\"7\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(-8 52 10)\"/><rect x=\"37\" y=\"72\" width=\"40\" height=\"50\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"58\" y=\"101\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#000\">CO2<\/text>", "tip": [97, 130], "fx": "co2"}, {"id": "pd", "name": "Poudre pour métaux (D)", "short": "Poudre D", "g": "<path d=\"M76,24 C102,24 106,48 102,68\" fill=\"none\" stroke=\"#222\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"97\" y=\"66\" width=\"9\" height=\"74\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"93\" y=\"138\" width=\"17\" height=\"9\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"30\" y=\"40\" width=\"56\" height=\"112\" rx=\"18\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"32\" y=\"148\" width=\"52\" height=\"7\" fill=\"#000\"/><rect x=\"48\" y=\"30\" width=\"20\" height=\"12\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"40\" y=\"18\" width=\"40\" height=\"13\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"52\" y=\"7\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(-8 52 10)\"/><circle cx=\"34\" cy=\"24\" r=\"8\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"34\" y1=\"24\" x2=\"38\" y2=\"19\" stroke=\"#000\" stroke-width=\"1.5\"/><rect x=\"38\" y=\"72\" width=\"40\" height=\"50\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"58\" y=\"95\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"8\" font-weight=\"700\" fill=\"#000\">POUDRE<\/text><text x=\"58\" y=\"108\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"8\" font-weight=\"700\" fill=\"#000\">MÉTAUX<\/text>", "tip": [101, 147], "fx": "dpowder"}, {"id": "graisse", "name": "Extincteur pour feux de graisse", "short": "Agent F", "g": "<path d=\"M76,24 C102,24 106,48 102,68\" fill=\"none\" stroke=\"#222\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"98\" y=\"66\" width=\"7\" height=\"62\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M93,128 L110,128 L114,142 L89,142 Z\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"30\" y=\"40\" width=\"56\" height=\"112\" rx=\"18\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"32\" y=\"148\" width=\"52\" height=\"7\" fill=\"#000\"/><rect x=\"48\" y=\"30\" width=\"20\" height=\"12\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"40\" y=\"18\" width=\"40\" height=\"13\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"52\" y=\"7\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#555\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(-8 52 10)\"/><circle cx=\"34\" cy=\"24\" r=\"8\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"34\" y1=\"24\" x2=\"38\" y2=\"19\" stroke=\"#000\" stroke-width=\"1.5\"/><rect x=\"38\" y=\"72\" width=\"40\" height=\"50\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><text x=\"58\" y=\"101\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"8\" font-weight=\"700\" fill=\"#000\">GRAISSE<\/text>", "tip": [101, 142], "fx": "fmist"}, {"id": "couv", "name": "Couverture d'extinction", "short": "Couverture", "g": "<circle cx=\"60\" cy=\"16\" r=\"7\" fill=\"none\" stroke=\"#000\" stroke-width=\"3\"/><rect x=\"20\" y=\"24\" width=\"80\" height=\"104\" rx=\"6\" fill=\"#B3261E\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"31\" y=\"44\" width=\"58\" height=\"54\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.5\"/><path d=\"M38,58 H82 M38,70 H82 M38,82 H82\" stroke=\"#646363\" stroke-width=\"3\"/><rect x=\"30\" y=\"126\" width=\"15\" height=\"26\" rx=\"3\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"75\" y=\"126\" width=\"15\" height=\"26\" rx=\"3\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/>", "tip": [60, 120], "fx": "blanket"}, {"id": "vanne", "name": "Fermer la vanne de gaz", "short": "Vanne", "g": "<path d=\"M25,160 V96 Q25,66 60,66 Q95,66 95,96 V160 Z\" fill=\"#646363\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"44\" y=\"50\" width=\"32\" height=\"18\" rx=\"3\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"54\" y=\"34\" width=\"12\" height=\"18\" fill=\"#C6C6C6\" stroke=\"#000\" stroke-width=\"2\"/><ellipse cx=\"60\" cy=\"30\" rx=\"24\" ry=\"7\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M28,16 A34,11 0 0 1 90,14\" fill=\"none\" stroke=\"#0080C9\" stroke-width=\"4\" stroke-linecap=\"round\"/><polygon points=\"98,14 86,6 86,22\" fill=\"#0080C9\"/>", "tip": [60, 30], "fx": "valve"}], "scenes": {"A": {"label": "Feu A", "name": "Solides", "what": "Bûches et carton", "back": "", "flames": [[380, 104, 0.72, 0], [330, 146, 0.6, 0], [432, 146, 0.62, 0], [165, 146, 0.55, 0]], "front": "<rect x=\"95\" y=\"145\" width=\"140\" height=\"80\" fill=\"#C8A06A\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"95\" y1=\"165\" x2=\"235\" y2=\"165\" stroke=\"#000\" stroke-width=\"1.5\"/><line x1=\"165\" y1=\"145\" x2=\"165\" y2=\"165\" stroke=\"#000\" stroke-width=\"1.5\"/><path d=\"M520,225 L540,196 L585,200 L600,225 Z\" fill=\"#fff\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"330\" cy=\"200\" r=\"24\" fill=\"#C08A55\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"330\" cy=\"200\" r=\"11\" fill=\"none\" stroke=\"#8B5A2B\" stroke-width=\"2\"/><circle cx=\"380\" cy=\"200\" r=\"24\" fill=\"#C08A55\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"380\" cy=\"200\" r=\"11\" fill=\"none\" stroke=\"#8B5A2B\" stroke-width=\"2\"/><circle cx=\"430\" cy=\"200\" r=\"24\" fill=\"#C08A55\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"430\" cy=\"200\" r=\"11\" fill=\"none\" stroke=\"#8B5A2B\" stroke-width=\"2\"/><circle cx=\"355\" cy=\"158\" r=\"24\" fill=\"#C08A55\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"355\" cy=\"158\" r=\"11\" fill=\"none\" stroke=\"#8B5A2B\" stroke-width=\"2\"/><circle cx=\"405\" cy=\"158\" r=\"24\" fill=\"#C08A55\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"405\" cy=\"158\" r=\"11\" fill=\"none\" stroke=\"#8B5A2B\" stroke-width=\"2\"/><circle cx=\"380\" cy=\"116\" r=\"24\" fill=\"#C08A55\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"380\" cy=\"116\" r=\"11\" fill=\"none\" stroke=\"#8B5A2B\" stroke-width=\"2\"/>", "hot": "<circle cx=\"355\" cy=\"222\" r=\"4\" fill=\"#F07F3C\"/><circle cx=\"405\" cy=\"221\" r=\"5\" fill=\"#F07F3C\"/><circle cx=\"380\" cy=\"179\" r=\"4\" fill=\"#F07F3C\"/><circle cx=\"300\" cy=\"221\" r=\"3\" fill=\"#F07F3C\"/><circle cx=\"458\" cy=\"221\" r=\"4\" fill=\"#F07F3C\"/>", "o": [380, 225], "t": [360, 170]}, "B": {"label": "Feu B", "name": "Liquides", "what": "Bidon de solvant renversé", "back": "<ellipse cx=\"425\" cy=\"220\" rx=\"175\" ry=\"9\" fill=\"#7A5C2E\" stroke=\"#000\" stroke-width=\"1.5\"/>", "flames": [[300, 219, 0.42, 0], [362, 219, 0.62, 0], [425, 219, 0.8, 0], [490, 219, 0.62, 0], [552, 219, 0.44, 0]], "front": "<path d=\"M150,110 V90 H195 V110\" fill=\"none\" stroke=\"#000\" stroke-width=\"7\" stroke-linejoin=\"round\"/><rect x=\"214\" y=\"84\" width=\"16\" height=\"30\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\" transform=\"rotate(25 222 99)\"/><rect x=\"120\" y=\"106\" width=\"115\" height=\"119\" rx=\"10\" fill=\"#646363\" stroke=\"#000\" stroke-width=\"2\"/><line x1=\"132\" y1=\"120\" x2=\"223\" y2=\"212\" stroke=\"#4A4A4A\" stroke-width=\"3\"/><line x1=\"223\" y1=\"120\" x2=\"132\" y2=\"212\" stroke=\"#4A4A4A\" stroke-width=\"3\"/>", "hot": "", "o": [425, 222], "t": [400, 205]}, "C": {"label": "Feu C", "name": "Gaz", "what": "Bouteille de propane qui fuit", "back": "", "flames": [[358, 50, 0.72, 80], [358, 50, 0.45, 68]], "front": "<path d=\"M280,225 V112 Q280,72 330,72 Q380,72 380,112 V225 Z\" fill=\"#646363\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"286\" y=\"212\" width=\"88\" height=\"13\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"310\" y=\"54\" width=\"40\" height=\"20\" rx=\"3\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"322\" y=\"40\" width=\"16\" height=\"16\" fill=\"#C6C6C6\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"337\" y=\"45\" width=\"20\" height=\"9\" fill=\"#C6C6C6\" stroke=\"#000\" stroke-width=\"2\"/><ellipse cx=\"330\" cy=\"36\" rx=\"17\" ry=\"5\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><text x=\"330\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"22\" font-weight=\"700\" fill=\"#fff\">PROPANE<\/text>", "hot": "", "o": [358, 50], "t": [395, 52], "valve": [330, 30]}, "D": {"label": "Feu D", "name": "Métaux", "what": "Copeaux de magnésium", "back": "", "flames": [[340, 152, 0.42, 0], [398, 146, 0.55, 0], [452, 154, 0.4, 0]], "front": "<path d=\"M170,225 Q230,152 330,146 Q420,132 472,152 Q532,172 562,225 Z\" fill=\"#8A8A8A\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M215,206 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M265,188 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M300,207 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M470,196 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M505,210 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M430,212 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M360,200 c10,-12 28,-8 26,6 c-2,12 -20,12 -20,2\" fill=\"none\" stroke=\"#E6E6E6\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "hot": "<ellipse cx=\"396\" cy=\"158\" rx=\"72\" ry=\"13\" fill=\"#FFD3A8\"/><line x1=\"372\" y1=\"112\" x2=\"360\" y2=\"92\" stroke=\"#F07F3C\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"395\" y1=\"108\" x2=\"398\" y2=\"84\" stroke=\"#F07F3C\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"420\" y1=\"112\" x2=\"436\" y2=\"92\" stroke=\"#F07F3C\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"350\" y1=\"124\" x2=\"330\" y2=\"112\" stroke=\"#F07F3C\" stroke-width=\"3\" stroke-linecap=\"round\"/><line x1=\"442\" y1=\"124\" x2=\"464\" y2=\"114\" stroke=\"#F07F3C\" stroke-width=\"3\" stroke-linecap=\"round\"/>", "o": [398, 160], "t": [398, 150]}, "F": {"label": "Feu F", "name": "Graisses", "what": "Poêle d'huile sur une cuisinière à gaz", "back": "<rect x=\"170\" y=\"196\" width=\"360\" height=\"29\" fill=\"#646363\" stroke=\"#000\" stroke-width=\"2\"/><circle cx=\"198\" cy=\"211\" r=\"7\" fill=\"#C6C6C6\" stroke=\"#000\" stroke-width=\"1.5\"/><circle cx=\"224\" cy=\"211\" r=\"7\" fill=\"#C6C6C6\" stroke=\"#000\" stroke-width=\"1.5\"/><g id=\"burner\"><path transform=\"translate(252 196) scale(.16)\" d=\"M0,0 C-45,0 -55,-45 -30,-80 C-20,-95 -15,-110 -5,-140 C10,-115 15,-100 30,-85 C55,-55 45,0 0,0 Z\" fill=\"#3A7BD5\"/><path transform=\"translate(262 196) scale(.16)\" d=\"M0,0 C-45,0 -55,-45 -30,-80 C-20,-95 -15,-110 -5,-140 C10,-115 15,-100 30,-85 C55,-55 45,0 0,0 Z\" fill=\"#3A7BD5\"/><path transform=\"translate(438 196) scale(.16)\" d=\"M0,0 C-45,0 -55,-45 -30,-80 C-20,-95 -15,-110 -5,-140 C10,-115 15,-100 30,-85 C55,-55 45,0 0,0 Z\" fill=\"#3A7BD5\"/><path transform=\"translate(448 196) scale(.16)\" d=\"M0,0 C-45,0 -55,-45 -30,-80 C-20,-95 -15,-110 -5,-140 C10,-115 15,-100 30,-85 C55,-55 45,0 0,0 Z\" fill=\"#3A7BD5\"/><\/g><path d=\"M250,150 L450,150 L436,195 L264,195 Z\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/><rect x=\"448\" y=\"155\" width=\"125\" height=\"12\" rx=\"6\" fill=\"#333\" stroke=\"#000\" stroke-width=\"2\"/>", "flames": [[300, 152, 0.78, 0], [400, 152, 0.78, 0], [350, 152, 1.0, 0]], "front": "<ellipse cx=\"350\" cy=\"151\" rx=\"100\" ry=\"8\" fill=\"#E8B04A\" stroke=\"#000\" stroke-width=\"1.5\"/>", "hot": "", "o": [350, 152], "t": [350, 140], "knob": [198, 211]}}, "res": {"eau": {"A": ["ok", "L'eau refroidit les braises du bois et du papier.", "cours de protection incendie · aide de travail des services de protection incendie"], "B": ["no", "Le cours le dit : l'eau, jamais sur l'huile. Le jet d'eau est noté « pas adapté » au feu B.", "cours de protection incendie · aide de travail des services de protection incendie"], "C": ["no", "L'eau ne s'utilise jamais sur un feu de gaz. Le bon réflexe : fermer la vanne.", "cours de protection incendie · ECA Vaud"], "D": ["no", "Pour les métaux, l'eau et les agents classiques sont inadaptés.", "cours de protection incendie · aide de travail des services de protection incendie"], "F": ["danger", "Jamais d'eau sur de l'huile en feu : risque de graves brûlures. Selon le cours, 1 litre d'eau donne environ 1 600 litres de vapeur.", "ECA Vaud · Suva · cours de protection incendie"]}, "mousse": {"A": ["ok", "L'ECA recommande l'extincteur à eau avec additif ou à mousse pour les feux A.", "ECA Vaud · aide de travail des services de protection incendie"], "B": ["ok", "La mousse recouvre le liquide et l'empêche de se rallumer.", "cours de protection incendie · ECA Vaud"], "C": ["no", "La mousse est notée « pas adaptée » au gaz. Le bon réflexe : fermer la vanne.", "aide de travail des services de protection incendie · ECA Vaud"], "D": ["no", "Pour les métaux, les agents classiques sont inadaptés.", "cours de protection incendie · aide de travail des services de protection incendie"], "F": ["no", "La mousse est notée « pas adaptée » au feu F. Pour ce feu, l'ECA cite la couverture, le couvercle ou l'extincteur de type F.", "aide de travail des services de protection incendie · ECA Vaud"]}, "abc": {"A": ["ok", "La poudre ABC éteint les feux A, B et C. Mais elle se répand partout et abîme l'électronique : l'ECA la réserve plutôt à l'extérieur.", "cours de protection incendie · ECA Vaud"], "B": ["ok", "La poudre ABC éteint ce feu de liquide. Dans un bâtiment, l'ECA recommande plutôt l'extincteur à mousse.", "cours de protection incendie · ECA Vaud"], "C": ["ok", "La poudre éteint la flamme. Mais d'abord fermer la vanne : c'est la méthode la plus efficace. Si le gaz continue de s'échapper dans un local fermé, il y a un risque d'explosion.", "support de cours · ECA Vaud · cours de protection incendie"], "D": ["no", "Pour les métaux, il faut une poudre spéciale D.", "cours de protection incendie · ECA Vaud"], "F": ["cond", "Notée « adaptée sous conditions » au feu F. L'ECA ne la cite pas pour ce feu : préférer la couverture ou l'extincteur F.", "aide de travail des services de protection incendie · ECA Vaud"]}, "co2": {"A": ["reprise", "Le CO₂ éteint les flammes, mais pas les braises : le feu reprend.", "ECA Vaud · aide de travail des services de protection incendie"], "B": ["ok", "Le CO₂ étouffe ce feu de liquide. Rester à distance : trop près, le jet projette le liquide en feu.", "cours de protection incendie"], "C": ["cond", "Noté « adapté sous conditions » au gaz. Le bon réflexe d'abord : fermer la vanne.", "aide de travail des services de protection incendie · support de cours"], "D": ["no", "Pour les métaux, les agents classiques sont inadaptés.", "cours de protection incendie · aide de travail des services de protection incendie"], "F": ["danger", "Le jet projette l'huile en feu. Le cours le dit : pas de CO₂ dans une cuisine. L'ECA ne le cite pas pour le feu F.", "cours de protection incendie · ECA Vaud"]}, "pd": {"A": ["no", "La poudre D est spécifique aux métaux : elle est notée « pas adaptée » aux autres feux.", "ECA Vaud · aide de travail des services de protection incendie"], "B": ["no", "La poudre D est spécifique aux métaux : elle est notée « pas adaptée » aux autres feux.", "ECA Vaud · aide de travail des services de protection incendie"], "C": ["no", "La poudre D est spécifique aux métaux : elle est notée « pas adaptée » aux autres feux.", "ECA Vaud · aide de travail des services de protection incendie"], "D": ["ok", "La poudre D est l'extincteur spécifique des feux de métaux.", "ECA Vaud · aide de travail des services de protection incendie"], "F": ["no", "La poudre D est spécifique aux métaux : elle est notée « pas adaptée » aux autres feux.", "ECA Vaud · aide de travail des services de protection incendie"]}, "graisse": {"A": ["ok", "L'agent F est noté « particulièrement adapté » au feu A. Les classes exactes figurent sur l'étiquette de l'appareil.", "aide de travail des services de protection incendie · ECA Vaud"], "B": ["ok", "L'agent F est noté « particulièrement adapté » au feu B. Les classes exactes figurent sur l'étiquette de l'appareil.", "aide de travail des services de protection incendie · ECA Vaud"], "C": ["no", "L'agent F est noté « pas adapté » au gaz. Le bon réflexe : fermer la vanne.", "aide de travail des services de protection incendie"], "D": ["no", "L'agent F est noté « pas adapté » aux métaux.", "aide de travail des services de protection incendie"], "F": ["ok", "C'est l'extincteur prévu pour les feux de graisse.", "ECA Vaud · Suva · aide de travail des services de protection incendie"]}, "couv": {"A": ["ok", "Pour un petit feu, la couverture étouffe les flammes. Une grande couverture sert aussi pour une personne dont les vêtements brûlent.", "cours de protection incendie · norme EN 1869"], "B": ["q", "Le cours dit : petits feux uniquement, sans préciser la classe. Les sources ne tranchent pas pour le feu B : à discuter avec le formateur.", "cours de protection incendie"], "C": ["q", "Les sources ne tranchent pas. Pour le gaz, le bon réflexe est de fermer la vanne.", "support de cours"], "D": ["no", "Les métaux produisent leur propre oxygène en brûlant : on ne peut pas les étouffer.", "cours de protection incendie"], "F": ["ok", "Poser la couverture sans la jeter, les mains protégées derrière, et ne pas la retirer tout de suite.", "cours de protection incendie · ECA Vaud · Suva"]}, "vanne": {"A": ["na", "Sans objet : ce feu n'est pas alimenté par du gaz.", ""], "B": ["na", "Sans objet : ce feu n'est pas alimenté par du gaz.", ""], "C": ["ok", "Fermer la vanne de la bouteille : c'est la méthode la plus efficace. Sans gaz, la flamme s'arrête.", "support de cours · ECA Vaud"], "D": ["na", "Sans objet : ce feu n'est pas alimenté par du gaz.", ""], "F": ["part", "Bon réflexe sur une cuisinière à gaz : refermer le gaz, avec des gants calorifuges. Puis étouffer avec la couverture ou l'extincteur F.", "Suva"]}}};
+const $ = s => document.querySelector(s);
+const sc = $('#sc');
+const NS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DX = 150, DY = 70;
+const F5 = ['A', 'B', 'C', 'D', 'F'];
+const FL = '<path d="M0,0 C-45,0 -55,-45 -30,-80 C-20,-95 -15,-110 -5,-140 C10,-115 15,-100 30,-85 C55,-55 45,0 0,0 Z" fill="#F07F3C" stroke="#000" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0,0 C-22,0 -28,-25 -15,-45 C-8,-55 -5,-65 0,-80 C8,-62 12,-55 18,-42 C28,-22 20,0 0,0 Z" fill="#FFD3A8"/>';
+const VERD = {ok:['Le feu est éteint','ok'], reprise:["Le feu s'éteint… puis il reprend",'no'], no:['Ça ne marche pas','no'], danger:["Danger : le feu s'embrase",'danger'], cond:['Sous conditions','cond'], part:['Bon réflexe, mais pas suffisant','cond'], q:['À discuter','q'], na:['Sans objet','q']};
+const SYM = {ok:'✓', part:'✓', reprise:'✗', no:'✗', danger:'✗', cond:'○', q:'?', na:'–'};
+const BK = {A:[282,84,196,141], B:[280,172,300,50], C:[300,20,120,60], D:[296,110,206,60], F:[238,104,226,50]};
+const FX = {
+  water:{n:60,c:'#2F7FD0',s:'',r0:3,r1:3,arc:40,life:.45,o:1},
+  foam:{n:45,c:'#FFFFFF',s:'#9AA4AA',r0:4,r1:9,arc:25,life:.6,o:1},
+  powder:{n:60,c:'#F4F4F4',s:'#C6C6C6',r0:4,r1:28,arc:8,life:.8,o:.95},
+  co2:{n:70,c:'#FFFFFF',s:'#D5DCE0',r0:3,r1:18,arc:0,life:.5,o:.9},
+  dpowder:{n:60,c:'#8D8D8D',s:'',r0:3.5,r1:3.5,arc:55,life:.55,o:1},
+  fmist:{n:70,c:'#D9ECF7',s:'#A9C3D3',r0:2,r1:6,arc:15,life:.55,o:1}
+};
+let fire = 'A', busy = false, showAll = false, K = 1, corrUsed = false, asking = null;
+const done = {}, pred = {};
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdm6YGEvGdcfZwKeQ_Ww2rUruVbAOfrHBG7Y4hb-wGzUJtZVA/viewform?usp=pp_url&entry.68480463=__SCORE__&entry.1459720314=__DANGER__&entry.2013938373=__ESSAIS__&entry.1627285573=__CORR__&entry.485632506=__DETAIL__';
+const EXP = k => (k === 'ok' || k === 'part') ? 'o' : (k === 'no' || k === 'danger' || k === 'reprise') ? 'n' : null;
+
+const tween = (ms, fn) => new Promise(res => {
+  if (RM || ms <= 0) { fn(1); res(); return; }
+  const t0 = performance.now();
+  const step = t => { const u = Math.min(1, (t - t0) / ms); fn(u); if (u < 1) requestAnimationFrame(step); else res(); };
+  requestAnimationFrame(step);
+});
+const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+const ease = u => u < .5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2;
+
+function sceneSVG(f) {
+  const s = D.scenes[f];
+  const fl = s.flames.map((p, i) => `<g transform="translate(${p[0]} ${p[1]}) rotate(${p[3]}) scale(${p[2]})"><g class="fk" style="animation-delay:-${(i * .23).toFixed(2)}s">${FL}</g></g>`).join('');
+  return `<rect width="800" height="295" fill="#F7F5F2"/><rect y="295" width="800" height="45" fill="#E6E2DC"/><line x1="0" y1="295" x2="800" y2="295" stroke="#646363" stroke-width="3"/>`
+    + `<g transform="translate(${DX} ${DY})">${s.back}<g id="fl">${fl}</g>${s.front}<g id="hot">${s.hot}</g><g id="ov"></g></g>`
+    + `<g id="ext"></g><g id="fx"></g><rect id="flash" width="800" height="340" fill="#F07F3C" opacity="0"/>`;
+}
+function setK(k) {
+  const [x, y] = D.scenes[fire].o;
+  const tr = `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`;
+  for (const id of ['fl', 'hot']) {
+    const g = sc.querySelector('#' + id);
+    if (g) { g.setAttribute('transform', tr); g.setAttribute('opacity', Math.min(1, k).toFixed(2)); }
+  }
+}
+const toK = (k, ms) => { const k0 = K; return tween(ms, u => { K = k0 + (k - k0) * ease(u); setK(K); }); };
+function drawScene() {
+  K = 1; sc.innerHTML = sceneSVG(fire); setK(1);
+  const s = D.scenes[fire];
+  $('#cap').textContent = `${s.label}, ${s.name.toLowerCase()} : ${s.what.charAt(0).toLowerCase() + s.what.slice(1)}`;
+}
+
+async function bringTool(t) {
+  const g = sc.querySelector('#ext');
+  g.innerHTML = `<g transform="scale(1.35)">${t.g}</g>`;
+  await tween(450, u => g.setAttribute('transform', `translate(${-200 + 230 * ease(u)} 70)`));
+}
+async function spray(t) {
+  const p = FX[t.fx], s = D.scenes[fire], g = sc.querySelector('#fx');
+  const x0 = 30 + t.tip[0] * 1.35, y0 = 70 + t.tip[1] * 1.35, x1 = s.t[0] + DX, y1 = s.t[1] + DY;
+  let seed = 7;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const ps = [...Array(p.n)].map((_, i) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('fill', p.c); c.setAttribute('r', '0');
+    if (p.s) { c.setAttribute('stroke', p.s); c.setAttribute('stroke-width', '1'); }
+    g.appendChild(c);
+    return {c, b: i / p.n * 1.2, jx: (rnd() - .5) * 50, jy: (rnd() - .5) * 40};
+  });
+  const total = 1.2 + p.life;
+  await tween(total * 1000, u => {
+    const tt = u * total;
+    for (const q of ps) {
+      const v = (tt - q.b) / p.life;
+      if (v < 0 || v > 1) { q.c.setAttribute('r', '0'); continue; }
+      const x = x0 + (x1 + q.jx - x0) * v, y = y0 + (y1 + q.jy - y0) * v - p.arc * Math.sin(Math.PI * v);
+      q.c.setAttribute('cx', x.toFixed(1)); q.c.setAttribute('cy', y.toFixed(1));
+      q.c.setAttribute('r', (p.r0 + (p.r1 - p.r0) * v).toFixed(1));
+      q.c.setAttribute('opacity', (p.o * (1 - v * v)).toFixed(2));
+    }
+  });
+  g.innerHTML = '';
+}
+async function blanket() {
+  const [x, y, w, h] = BK[fire], ov = sc.querySelector('#ov');
+  ov.innerHTML = `<g id="bk"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#D9C7A3" stroke="#000" stroke-width="2"/><path d="M${x + 16},${y + 14} h${w - 32} M${x + 16},${y + h - 14} h${w - 32}" stroke="#B39E76" stroke-width="3"/></g>`;
+  const g = ov.querySelector('#bk');
+  await tween(600, u => g.setAttribute('transform', `translate(0 ${-300 * (1 - ease(u))})`));
+}
+async function valve() {
+  const s = D.scenes[fire], p = s.valve || s.knob, ov = sc.querySelector('#ov');
+  ov.innerHTML = `<g id="vw"><circle r="17" fill="#fff" fill-opacity=".6" stroke="#0080C9" stroke-width="4"/><path d="M-17,0 H17 M0,-17 V17" stroke="#0080C9" stroke-width="3"/></g>`;
+  const g = ov.querySelector('#vw');
+  await tween(900, u => g.setAttribute('transform', `translate(${p[0]} ${p[1]}) rotate(${360 * ease(u)})`));
+  const b = sc.querySelector('#burner');
+  if (b) await tween(400, u => b.setAttribute('opacity', (1 - u).toFixed(2)));
+}
+async function smoke() {
+  const s = D.scenes[fire], g = sc.querySelector('#fx');
+  const x = s.o[0] + DX, y = Math.min(s.o[1], s.t[1]) + DY;
+  const cs = [...Array(9)].map((_, i) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('fill', '#9A9A9A'); g.appendChild(c);
+    return {c, dx: (i - 4) * 14, b: i * .06};
+  });
+  await tween(1400, u => {
+    for (const q of cs) {
+      const v = Math.max(0, Math.min(1, (u - q.b) / .7));
+      q.c.setAttribute('cx', (x + q.dx + q.dx * v).toFixed(1));
+      q.c.setAttribute('cy', (y - 20 - 130 * v).toFixed(1));
+      q.c.setAttribute('r', (8 + 24 * v).toFixed(1));
+      q.c.setAttribute('opacity', (v > 0 ? .5 * (1 - v) : 0).toFixed(2));
+    }
+  });
+  g.innerHTML = '';
+}
+function foamLayer() {
+  const s = D.scenes[fire], ov = sc.querySelector('#ov'), [x, y] = s.o;
+  ov.innerHTML = [...Array(9)].map((_, i) => `<ellipse cx="${x - 120 + i * 30}" cy="${y - 6 - (i % 2) * 6}" rx="26" ry="12" fill="#fff" stroke="#9AA4AA"/>`).join('');
+}
+async function danger() {
+  const fl = sc.querySelector('#flash');
+  sc.classList.add('shake');
+  await Promise.all([toK(2.1, 450), tween(700, u => fl.setAttribute('opacity', (.55 * Math.sin(Math.PI * u)).toFixed(2)))]);
+  sc.classList.remove('shake');
+  await toK(1.5, 600);
+}
+async function outcome(kind, t) {
+  if (kind === 'ok') { if (t.fx === 'foam') foamLayer(); await toK(0, 1000); await smoke(); }
+  else if (kind === 'reprise') { await toK(.12, 700); await wait(600); await toK(1, 900); }
+  else if (kind === 'no') { await toK(.8, 500); await toK(1.12, 700); }
+  else if (kind === 'danger') await danger();
+  else if (kind === 'cond') await toK(.45, 900);
+  else if (kind === 'part') await toK(.6, 900);
+}
+
+function setVerdict(kind, t, r) {
+  const v = $('#verdict');
+  if (!kind) { v.className = 'verdict'; v.innerHTML = `<p class="vt">${t.name} sur le feu ${fire}…</p>`; return; }
+  const [title, cls] = VERD[kind];
+  v.className = 'verdict ' + cls;
+  const p = pred[t.id + fire], e = EXP(kind);
+  const pl = p ? `<p class="vp">Votre pronostic : ${p === 'o' ? 'oui' : 'non'}${e ? (p === e ? ', juste.' : ', faux.') : ' (non noté).'}</p>` : '';
+  v.innerHTML = `<p class="vk">${t.name} sur le feu ${fire}</p><p class="vt"><span class="sym" aria-hidden="true">${SYM[kind]}</span>${title}</p><p class="vx">${r[1]}</p>` + pl + (r[2] ? `<p class="vs">Source : ${r[2]}</p>` : '');
+}
+function lock(b) { for (const el of document.querySelectorAll('.tool,.tab,.cell')) el.disabled = b; }
+function renderTabs() { for (const el of document.querySelectorAll('.tab')) el.setAttribute('aria-selected', el.dataset.f === fire ? 'true' : 'false'); }
+function renderBadges() {
+  for (const el of document.querySelectorAll('.tool')) {
+    const k = done[el.dataset.t + fire];
+    el.dataset.k = k || '';
+    let bd = el.querySelector('.bd');
+    if (!bd) { bd = document.createElement('span'); bd.className = 'bd'; el.appendChild(bd); }
+    bd.textContent = k ? SYM[k] : '';
+  }
+}
+function renderMatrix() {
+  let n = 0;
+  const rows = D.tools.map(t => `<tr><th scope="row">${t.short}</th>` + F5.map(f => {
+    const own = done[t.id + f]; if (own) n++;
+    const k = own || (showAll ? D.res[t.id][f][0] : '');
+    const cls = k ? 'c-' + VERD[k][1] + (own ? '' : ' ghost') : '';
+    return `<td><button class="cell ${cls}" data-t="${t.id}" data-f="${f}" aria-label="${t.short}, feu ${f}">${k ? SYM[k] : ''}</button></td>`;
+  }).join('') + '</tr>').join('');
+  $('#mx').innerHTML = `<thead><tr><th scope="col">Moyen</th>${F5.map(f => `<th scope="col">${f}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>`;
+  $('#count').textContent = `${n} / 40 essais`;
+  if (busy) lock(true);
+}
+function stats() {
+  let good = 0, graded = 0, dang = 0;
+  const lines = [];
+  for (const key of Object.keys(pred)) {
+    const id = key.slice(0, -1), f = key.slice(-1), k = D.res[id][f][0], e = EXP(k), p = pred[key];
+    const tool = D.tools.find(x => x.id === id);
+    let mark = 'non noté';
+    if (e) { graded++; if (p === e) { good++; mark = 'juste'; } else mark = 'faux'; }
+    if (p === 'o' && k === 'danger') dang++;
+    lines.push(`Feu ${f}, ${tool.short} : ${p === 'o' ? 'oui' : 'non'} (${mark})`);
+  }
+  lines.sort();
+  return {good, graded, dang, n: Object.keys(done).length, lines};
+}
+function renderResults() {
+  const s = stats();
+  $('#r-good').textContent = `${s.good} / ${s.graded}`;
+  $('#r-dang').textContent = String(s.dang);
+  $('#r-n').textContent = `${s.n} / 40`;
+  const a = $('#send');
+  if (!FORM || !s.n) { a.hidden = true; $('#send-note').hidden = true; return; }
+  const enc = encodeURIComponent;
+  a.href = FORM.replace('__SCORE__', enc(`${s.good} / ${s.graded}`)).replace('__DANGER__', enc(String(s.dang)))
+    .replace('__ESSAIS__', enc(`${s.n} / 40`)).replace('__CORR__', enc(corrUsed ? 'oui' : 'non')).replace('__DETAIL__', enc(s.lines.join('\n')));
+  a.hidden = false; $('#send-note').hidden = false;
+  $('#send-note').textContent = "Le formulaire s'ouvre dans un nouvel onglet avec vos résultats déjà remplis. Tapez votre nom et votre prénom, puis cliquez sur « Envoyer ». Votre nom, votre prénom et vos résultats sont alors transmis à votre formateur.";
+}
+function selectFire(f) {
+  if (asking) { asking(null); asking = null; }
+  fire = f; renderTabs(); drawScene(); renderBadges();
+  $('#verdict').className = 'verdict';
+  $('#verdict').innerHTML = `<p class="vt">Choisissez un moyen d'extinction.</p><p class="vx">${D.scenes[f].what} : quel moyen éteint ce feu sans danger ?</p>`;
+}
+
+function askPred(t) {
+  if (asking) asking(null);
+  const v = $('#verdict');
+  v.className = 'verdict';
+  v.innerHTML = `<p class="vk">${t.name} sur le feu ${fire}</p><p class="vt">Votre pronostic : ce moyen convient-il ?</p><div class="ask"><button data-p="o">Oui, il convient</button><button data-p="n">Non, à ne pas utiliser</button></div>`;
+  return new Promise(res => {
+    asking = res;
+    v.querySelector('.ask').addEventListener('click', e => { const b = e.target.closest('button'); if (b && asking === res) { asking = null; res(b.dataset.p); } });
+    v.querySelector('.ask button').focus({preventScroll: true});
+  });
+}
+async function run(id) {
+  if (busy) return;
+  const t = D.tools.find(x => x.id === id), r = D.res[id][fire], kind = r[0];
+  if (!pred[id + fire]) {
+    const f0 = fire, p = await askPred(t);
+    if (!p || f0 !== fire || busy) return;
+    pred[id + fire] = p;
+  }
+  busy = true; lock(true); drawScene(); setVerdict(null, t);
+  if (kind !== 'q' && kind !== 'na') {
+    await bringTool(t);
+    if (t.fx === 'blanket') {
+      await blanket();
+      if (kind === 'no') { const ov = sc.querySelector('#ov'); ov.parentNode.appendChild(sc.querySelector('#fl')); }
+      await outcome(kind, t);
+    } else if (t.fx === 'valve') {
+      await valve(); await outcome(kind, t);
+    } else {
+      const sp = spray(t); await wait(650); await outcome(kind, t); await sp;
+    }
+  } else await wait(200);
+  done[id + fire] = kind;
+  setVerdict(kind, t, r); renderBadges(); busy = false; renderMatrix(); renderResults(); lock(false);
+}
+
+$('#tools').addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) run(b.dataset.t); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b && !busy) selectFire(b.dataset.f); });
+$('#mx').addEventListener('click', e => { const b = e.target.closest('.cell'); if (!b || busy) return; if (b.dataset.f !== fire) selectFire(b.dataset.f); run(b.dataset.t); });
+$('#all').addEventListener('click', () => { showAll = !showAll; if (showAll) corrUsed = true; $('#all').textContent = showAll ? 'Masquer le corrigé' : 'Afficher le corrigé'; renderMatrix(); renderResults(); });
+$('#reset').addEventListener('click', () => { if (busy) return; for (const k in done) delete done[k]; for (const k in pred) delete pred[k]; corrUsed = false; renderMatrix(); renderResults(); selectFire(fire); });
+
+const boot = st => {
+  if (st && st.done) Object.assign(done, st.done);
+  if (st && st.pred) Object.assign(pred, st.pred);
+  if (st && st.corrUsed) corrUsed = true;
+  if (st && D.scenes[st.fire]) fire = st.fire;
+  selectFire(fire); renderMatrix(); renderResults();
+};
+window.claude?.hot?.snapshot?.(() => ({fire, done, pred, corrUsed}));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
