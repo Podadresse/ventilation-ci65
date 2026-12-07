@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les éléments d'une feuille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE: exercice de classe, clair et encourageant (vouvoiement)
+   IDEA: une planche d'herbier annotée, épingles rouges et étiquettes
+   PICTURE: la feuille dessinée, grande, avec ses 7 repères cliquables
+   COLOUR and TYPE: vert profond dominant, vert tendre en soutien, rouge épingle en accent ; Figtree
+   LAYOUT: bandeau titre, puis feuille à gauche et termes à droite ; empilé sous 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f6faf2,#0e1710);--ink:light-dark(#16301c,#e3f0de);--deep:light-dark(#1f5e2e,#163f20);--soft:light-dark(#e3f0d9,#1b2a1d);--card:light-dark(#ffffff,#203223);--line:light-dark(#c9dcbd,#36503a);--pin:#e53935;--ok:light-dark(#2e7d32,#7bd07f);--ko:light-dark(#c62828,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#f3fbef;padding:clamp(22px,3.5vw,40px) max(5vw,16px)}
+.top h1{margin:0 0 6px;font-size:clamp(28px,4.2vw,42px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:0;max-width:62ch;font-size:17px;opacity:.95}
+</style>
+<header class="top">
+  <h1>Les éléments d'une feuille</h1>
+  <p>Nommez les sept éléments de la feuille : cliquez sur une épingle rouge, puis choisissez le terme qui convient. Quand tout est placé, cliquez sur « Vérifier ».</p>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(18px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}.pin:focus{outline:none}.pin:focus .head,.pin.sel .head{stroke:var(--ink);stroke-width:3}
+.pin .head{fill:var(--pin);transition:transform .15s}.pin.sel .head{transform:scale(1.12);transform-box:fill-box;transform-origin:50% 100%}
+.chip rect{fill:#fff;stroke:#9e9e9e}.chip text{font:600 13px Figtree,system-ui,sans-serif;fill:#1b1b1b}
+.chip.ok rect{fill:#c8f0c0;stroke:#2e7d32}.chip.ko rect{fill:#ffd2cc;stroke:#c62828}
+.panel{display:grid;gap:14px}
+.panel h2{margin:0;font-size:20px;line-height:1.2}
+.hint{margin:0;color:var(--ink);opacity:.85;min-height:3em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cards button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;padding:8px 10px}
+.cards button:hover:not(:disabled){border-color:var(--deep)}
+.cards button.used{background:var(--soft);opacity:.75}
+.cards button:disabled{cursor:not-allowed;opacity:.45}
+.cards button:focus-visible,.act button:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+.act button{min-height:46px;padding:0 20px;border-radius:999px;font:700 16px Figtree,system-ui,sans-serif;cursor:pointer;border:2px solid var(--deep)}
+#check{background:var(--deep);color:#fff}#reset{background:transparent;color:var(--ink)}
+.msg{margin:0;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:600;min-height:48px}
+.msg.ok{color:var(--ok)}.msg.ko{color:var(--ko)}
+.prog{font-size:14px;opacity:.8;margin:0}
+.foot{padding:0 max(5vw,16px) 28px;max-width:1240px;margin:0 auto;font-size:13px;opacity:.75}
+</style>
+<main class="wrap">
+  <div class="fig"><svg id="leaf" viewBox="0 0 620 680" role="img" aria-label="Feuille avec sept repères à nommer"></svg></div>
+  <section class="panel" aria-live="polite">
+    <h2 id="title">Choisissez une épingle</h2>
+    <p class="hint" id="hint">Cliquez sur une épingle rouge dans le dessin pour la sélectionner.</p>
+    <div class="cards" id="cards"></div>
+    <p class="prog" id="prog"></p>
+    <div class="act"><button id="check" type="button">Vérifier</button><button id="reset" type="button">Recommencer</button></div>
+    <p class="msg" id="msg">Placez les sept termes, puis vérifiez.</p>
+  </section>
+</main>
+<p class="foot">Adaptation française de l'exercice LearningApps « Blattelemente ». Dessin de la feuille réalisé pour cette version.</p>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('leaf');
+const TERMS=["Base du limbe","Bord du limbe","Limbe","Nervure","Pétiole","Point d'insertion","Sommet (apex)"];
+// géométrie de la feuille
+const B=[220,535],A=[495,75],P=[178,608];
+const L=Math.hypot(A[0]-B[0],A[1]-B[1]),e=[(A[0]-B[0])/L,(A[1]-B[1])/L],n=[-e[1],e[0]];
+const W=150;
+const hw=u=>{u=Math.min(Math.max(u,0),1);let w=W*Math.pow(Math.sin(Math.PI*Math.pow(u,0.85)),0.85);if(u>0.8)w*=1-0.5*Math.pow((u-0.8)/0.2,1.4);return w};
+const pt=(u,s)=>[B[0]+e[0]*L*u+n[0]*s,B[1]+e[1]*L*u+n[1]*s];
+const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+function margin(side){const out=[];const N=110;for(let i=0;i<=N;i++){const u=i/N;let w=hw(u);if(u>0.1&&u<0.97)w+=(i%2?3.2:-1.2)*Math.min(1,w/25);out.push(pt(u,side*w))}return out}
+const right=margin(1),left=margin(-1).reverse();
+const outline='M'+[...right,...left].map(f).join(' L')+' Z';
+const q=(a,c,b,t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*c[1]+t*t*b[1]];
+const veins=[];
+for(const s of [1,-1])for(let k=0;k<8;k++){const u0=0.14+k*0.1;const S=pt(u0,0),E=pt(u0+0.13,s*0.82*hw(u0+0.13)),C=pt(u0+0.03,s*0.45*hw(u0+0.13));veins.push({s,k,S,C,E})}
+const vein=veins.find(v=>v.s===-1&&v.k===4);
+const va=veins.find(v=>v.s===-1&&v.k===2),vb=veins.find(v=>v.s===-1&&v.k===3);
+const pa=q(va.S,va.C,va.E,0.55),pb=q(vb.S,vb.C,vb.E,0.55);
+const T={apex:A,vein:q(vein.S,vein.C,vein.E,0.62),blade:[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2],edge:right[Math.round(0.28*110)],base:B,pet:[(B[0]+P[0])/2,(B[1]+P[1])/2],ins:P};
+const MARK=[
+ {id:1,pin:[410,52],t:T.apex,a:"Sommet (apex)"},
+ {id:2,pin:[172,205],t:T.vein,a:"Nervure"},
+ {id:3,pin:[118,330],t:T.blade,a:"Limbe"},
+ {id:4,pin:[440,520],t:T.edge,a:"Bord du limbe"},
+ {id:5,pin:[300,560],t:T.base,a:"Base du limbe"},
+ {id:6,pin:[96,520],t:T.pet,a:"Pétiole"},
+ {id:7,pin:[300,640],t:T.ins,a:"Point d'insertion"}];
+const mid=q(B,pt(0.5,10),A,0);
+svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3f8f2a"/><stop offset=".55" stop-color="#5fb43a"/><stop offset="1" stop-color="#8fd25a"/></linearGradient></defs>
+<line x1="118" y1="576" x2="240" y2="641" stroke="#7a5534" stroke-width="12" stroke-linecap="round"/>
+<line x1="${B[0]}" y1="${B[1]}" x2="${P[0]}" y2="${P[1]}" stroke="#6aa83c" stroke-width="9" stroke-linecap="round"/>
+<path d="${outline}" fill="url(#g)" stroke="#2f7a1f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M${f(B)} Q${f(pt(0.5,10))} ${f(A)}" fill="none" stroke="#d8efb8" stroke-width="4" stroke-linecap="round"/>
+${veins.map(v=>`<path d="M${f(v.S)} Q${f(v.C)} ${f(v.E)}" fill="none" stroke="#cfeaa8" stroke-width="2" stroke-linecap="round"/>`).join('')}
+<g id="marks"></g>`;
+const g=svg.querySelector('#marks');
+const ans={};let sel=null,checked=false;
+const cxp=(m,tw)=>{const [x]=m.pin;let side=m.t[0]>x?-1:1;let r=side<0?x-16-tw:x+16;if(r<4)r=x+16;if(r+tw>616)r=x-16-tw;return Math.max(4,Math.min(616-tw,r))};
+function draw(){
+ g.innerHTML=MARK.map(m=>{const [x,y]=m.pin;const lab=ans[m.id]||'';const cls=checked&&lab?(lab===m.a?'ok':'ko'):'';
+  const tw=lab?Math.max(40,lab.length*7.2+18):0;
+  return `<line x1="${x}" y1="${y+2}" x2="${m.t[0]}" y2="${m.t[1]}" stroke="#1b1b1b" stroke-width="2.5"/>
+  <circle cx="${m.t[0]}" cy="${m.t[1]}" r="3.5" fill="#1b1b1b"/>
+  <g class="pin${sel===m.id?' sel':''}" data-id="${m.id}" tabindex="0" role="button" aria-label="Épingle ${m.id}${lab?', terme choisi : '+lab:''}">
+   <circle cx="${x}" cy="${y-18}" r="24" fill="transparent"/>
+   <path class="head" d="M${x} ${y+2} C ${x-4} ${y-8} ${x-12} ${y-14} ${x-12} ${y-24} A12 12 0 1 1 ${x+12} ${y-24} C ${x+12} ${y-14} ${x+4} ${y-8} ${x} ${y+2} Z"/>
+   
+   <text x="${x}" y="${y-20}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${m.id}</text>
+  </g>
+  ${lab?`<g class="chip ${cls}"><rect x="${cxp(m,tw)}" y="${y-36}" width="${tw}" height="24" rx="6"/><text x="${cxp(m,tw)+tw/2}" y="${y-19}" text-anchor="middle">${cls==='ok'?'✓ ':cls==='ko'?'✗ ':''}${lab.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text></g>`:''}`}).join('');
+ const used=new Set(Object.values(ans));
+ cards.innerHTML=TERMS.map(t=>`<button type="button" class="${used.has(t)?'used':''}" ${sel?'':'disabled'} data-t="${t.replace(/"/g,'&quot;')}">${t}</button>`).join('');
+ const nb=Object.keys(ans).length;
+ prog.textContent=nb+' / 7 épingles nommées';
+ if(sel){title.textContent='Épingle n° '+sel;hint.textContent=ans[sel]?'Terme choisi : '+ans[sel]+'. Vous pouvez le changer.':'Choisissez le terme qui correspond à cette épingle.'}
+ else{title.textContent='Choisissez une épingle';hint.textContent='Cliquez sur une épingle rouge dans le dessin pour la sélectionner.'}
+}
+const cards=document.getElementById('cards'),prog=document.getElementById('prog'),title=document.getElementById('title'),hint=document.getElementById('hint'),msg=document.getElementById('msg');
+function pick(id){sel=id;draw()}
+g.addEventListener('click',ev=>{const p=ev.target.closest('.pin');if(p)pick(+p.dataset.id)});
+g.addEventListener('keydown',ev=>{const p=ev.target.closest('.pin');if(p&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(+p.dataset.id)}});
+cards.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!sel)return;const t=b.dataset.t;
+ for(const k in ans)if(ans[k]===t&&+k!==sel)delete ans[k];
+ ans[sel]=t;checked=false;msg.className='msg';msg.textContent='Placez les sept termes, puis vérifiez.';
+ const next=MARK.find(m=>!ans[m.id]);sel=next?next.id:null;draw()});
+document.getElementById('check').addEventListener('click',()=>{
+ const nb=Object.keys(ans).length;
+ if(nb<7){msg.className='msg ko';msg.textContent='Il manque encore '+(7-nb)+' terme'+(7-nb>1?'s':'')+'. Nommez toutes les épingles avant de vérifier.';return}
+ checked=true;sel=null;const bad=MARK.filter(m=>ans[m.id]!==m.a).length;draw();
+ if(!bad){msg.className='msg ok';msg.textContent='Bravo, vous avez trouvé la bonne solution !'}
+ else{msg.className='msg ko';msg.textContent=bad+' terme'+(bad>1?'s sont':' est')+' mal placé'+(bad>1?'s':'')+' (en rouge). Cliquez sur l’épingle concernée pour corriger, puis vérifiez à nouveau.'}});
+document.getElementById('reset').addEventListener('click',()=>{for(const k in ans)delete ans[k];sel=null;checked=false;msg.className='msg';msg.textContent='Placez les sept termes, puis vérifiez.';draw()});
+draw();
+}
+</script>
+</body>
+</html>
