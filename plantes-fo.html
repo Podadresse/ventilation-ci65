@@ -310,7 +310,9 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 <script>
 {
 const D=JSON.parse(document.getElementById('data').textContent),P=D.p,SRC=D.src;
-const PH=p=>'photos-plantes/'+p.ph;
+let PB='photos-plantes/';const PH=p=>PB+p.ph;
+/* Photos cherchées dans photos-plantes/, sinon à côté de la page */
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||i.dataset.r)return;const s=i.getAttribute('src')||'';if(s.startsWith('photos-plantes/')){i.dataset.r='1';PB='';i.src=s.slice(15)}},true);
 const PC={4:['Lee Carson','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Pinus_sylvestris_Nethybridge.jpg','https://creativecommons.org/licenses/by-sa/2.0/'],5:['böhringer friedrich','CC BY-SA 2.5','https://commons.wikimedia.org/wiki/File:Abies_alba,_Wei%C3%9F_Tanne_1.JPG','https://creativecommons.org/licenses/by-sa/2.5/'],36:['Diego Delso','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Echinacea_purpurea,_Jard%C3%ADn_Bot%C3%A1nico,_M%C3%BAnich,_Alemania,_2013-09-08,_DD_01.jpg','https://creativecommons.org/licenses/by-sa/3.0/'],61:['Orchi','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Phalaenopsis_amabilis_Orchi_03.jpg','https://creativecommons.org/licenses/by-sa/3.0/'],72:['Marie-Claire','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Heracleum_mantegazzianum_-_Berce_du_Caucase_1.JPG','https://creativecommons.org/licenses/by-sa/3.0/']};
 const pcred=p=>{const c=PC[p.i];return c?`<p class="src" style="margin:0 0 4px">Photo : <a href="${c[2]}" style="color:var(--bl)">${esc(c[0])}</a>, Wikimedia Commons, <a href="${c[3]}" style="color:var(--bl)">${c[1]}</a></p>`:''};
 const ICO=JSON.parse(document.getElementById('ico').textContent);let KO=[],TR=false;
