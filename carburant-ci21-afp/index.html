@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le bon carburant</title>
+<meta name="claude:search" content="Jeu d'association pour apprentis employés d'exploitation AFP : on choisit une machine (tronçonneuse, tondeuse, nettoyeur haute pression, autolaveuse, aspirateur) puis le bon bidon de carburant ou la bonne alimentation (mélange 2 temps, essence, diesel, batterie, secteur). Cartes avec photos de machines Kärcher, Wetrok, Numatic et STIHL, pièges avec huiles, indices et corrections. Ressemble à un memory ou un quiz d'atelier, avec un mode formateur et une check-list avant le plein.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#000,#f2f2f2);--sub:light-dark(#646363,#b4b4b4);--line:light-dark(#C6C6C6,#3a3a3a);--card:light-dark(#fff,#1f1f1f);--soft:light-dark(#f4f4f4,#242424);--or:#F07F3C;--bl:#0080C9;--blt:light-dark(#0080C9,#4fb0ea);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Aptos,Calibri,Arial,sans-serif;overflow-x:clip;border-top:10px solid var(--or)}
+button{font:inherit;color:inherit}
+a{color:var(--blt)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:20px 16px 14px;max-width:1240px;margin:0 auto}
+.logo{display:inline-block;background:#fff;padding:10px 12px;border-radius:6px;margin-bottom:14px}
+.logo img{display:block;width:min(78vw,295px);height:auto}
+h1{margin:0;color:var(--blt);font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}
+.lead{margin:6px 0 0;color:var(--sub);font-size:15px}
+.how{margin:12px 0 0;font-size:17px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}
+.prog{flex:1 1 260px;display:grid;gap:4px}
+.track{height:14px;background:var(--soft);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--or);transition:width .3s}
+.nums{display:flex;gap:16px;font-size:14px;color:var(--sub)}
+.nums b{color:var(--ink)}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--or);border-color:var(--or);color:#000}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--bl)}
+</style>
+<header>
+  <div class="logo"><img src="logo-sfb-romandie.png" alt="SFB Romandie – Association suisse des agents d'exploitation, Section Suisse romande" width="1131" height="188"></div>
+  <h1>Le bon carburant</h1>
+  <p class="lead">CI 2 – Jour 1 AFP · Compétence b1 : faire le plein des machines avec le carburant approprié (b1.ci4c)</p>
+  <p class="how">Touchez une machine, puis choisissez le bidon ou l'alimentation qui lui convient. Attention aux pièges : certains bidons ne vont jamais dans un réservoir.</p>
+  <div class="bar">
+    <div class="prog" aria-live="polite">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="nums"><span><b id="nDone">0</b> / <span id="nAll">11</span> machines</span><span>Justes du premier coup : <b id="nFirst">0</b></span></div>
+    </div>
+    <button class="btn" id="shuffle" type="button">Mélanger</button>
+    <button class="btn" id="reset" type="button">Recommencer</button>
+    <label class="tog"><input type="checkbox" id="trainer"> Mode formateur</label>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+.mc{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;transition:border-color .15s,transform .15s}
+.mb{display:flex;flex-direction:column;text-align:left;padding:0;border:0;background:none;cursor:pointer;width:100%}
+.mc:hover{border-color:var(--ink);transform:translateY(-2px)}
+.mc img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.mc .t{padding:10px 12px 12px;display:grid;gap:2px}
+.mc .k{font-weight:700;font-size:15px;line-height:1.25}
+.mc .m{color:var(--sub);font-size:14px}
+.mc .st{margin-top:6px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;min-height:22px}
+.mc .st svg{width:22px;height:22px;flex:none}
+.mc.ok{border-color:var(--bl)}
+.mc.ok .st{color:var(--blt)}
+.mc .ans{display:none;font-size:13px;color:var(--sub);border-top:1px dashed var(--line);margin:0 12px 12px;padding-top:6px}
+body.tr .mc .ans{display:block}
+.note{margin:18px 0 0;font-size:14px;color:var(--sub);max-width:80ch}
+</style>
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="note">Les couleurs des bidons sont propres à ce jeu. Sur le terrain, lisez toujours l'étiquette du bidon et le manuel de la machine avant de faire le plein.</p>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgb(0 0 0 / .45);z-index:10;padding:0}
+.sheet.on{display:flex}
+.pane{width:min(100%,980px);max-height:92vh;overflow:auto;background:var(--bg);border-top:8px solid var(--or);border-radius:16px 16px 0 0;padding:16px 16px 20px}
+.ph{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center}
+.ph img{width:84px;height:84px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+.ph h2{margin:0;font-size:22px;line-height:1.2;color:var(--blt)}
+.ph p{margin:2px 0 0;color:var(--sub);font-size:14px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:22px;line-height:1}
+.hintb{margin-top:12px;min-height:44px;background:none;border:0;color:var(--blt);font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.hint{margin:6px 0 0;padding:10px 12px;background:var(--soft);border-left:6px solid var(--bl);border-radius:4px;font-size:15px}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px;margin-top:14px}
+.opt{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:center;min-height:150px}
+.opt:hover{border-color:var(--ink)}
+.opt svg{width:58px;height:58px}
+.opt b{font-size:15px;line-height:1.2}
+.opt span{font-size:12.5px;color:var(--sub);line-height:1.3}
+.opt.no{border-color:var(--bad);opacity:.55}
+.opt.yes{border-color:var(--bl);box-shadow:0 0 0 3px rgb(0 128 201 / .25)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:8px;font-size:16px;display:none}
+.fb.on{display:block}
+.fb.good{background:light-dark(#e6f3fb,#10283a);border-left:6px solid var(--bl)}
+.fb.bad{background:light-dark(#fdecea,#3a1614);border-left:6px solid var(--bad)}
+.fb h3{margin:0 0 4px;font-size:18px}
+.fb p{margin:4px 0 0}
+.fb .src{font-size:13px;color:var(--sub)}
+.next{margin-top:12px;display:none}
+.next.on{display:inline-block}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sq">
+  <div class="pane" id="pane">
+    <div class="ph">
+      <img id="simg" alt="">
+      <div><h2 id="sq">Quel carburant ?</h2><p id="sname"></p></div>
+      <button class="x" id="close" type="button" aria-label="Fermer">×</button>
+    </div>
+    <button class="hintb" id="hintb" type="button">Besoin d'un indice ?</button>
+    <p class="hint" id="hint" hidden></p>
+    <div class="ch" id="choices"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <button class="btn main next" id="next" type="button">Machine suivante</button>
+  </div>
+</div>
+
+<style>
+.end{display:none;max-width:1240px;margin:0 auto 24px;padding:0 16px}
+.end.on{display:block}
+.endin{border:2px solid var(--line);border-top:10px solid var(--or);border-radius:12px;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.end h2{margin:0 0 6px;color:var(--blt);font-size:28px;line-height:1.1}
+.big{font-size:44px;font-weight:800;line-height:1}
+.end ul{margin:8px 0 0;padding-left:20px}
+.chk{list-style:none;padding:0!important;display:grid;gap:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--bl);flex:none}
+.end small{color:var(--sub)}
+</style>
+<section class="end" id="end" aria-live="polite">
+  <div class="endin">
+    <div>
+      <h2>Bilan</h2>
+      <div class="big" id="score"></div>
+      <p id="scoreTxt"></p>
+      <div id="errs"></div>
+    </div>
+    <div>
+      <h2>Maintenant, le plein pour de vrai</h2>
+      <ul class="chk" id="chk"></ul>
+      <small>Consignes du poste, à adapter par le formateur au manuel de chaque machine.</small>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{max-width:1240px;margin:0 auto;padding:16px 16px 40px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+footer details{margin-top:8px}
+footer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink)}
+footer li{margin:4px 0}
+</style>
+<footer>
+  <p>Photos : Kärcher, Wetrok, Numatic et STIHL, utilisées pour la formation. Énergie de chaque machine vérifiée le 21.12.2026 sur les fiches des fabricants ou de revendeurs.</p>
+  <details>
+    <summary>Sources (formateur)</summary>
+    <ul id="srcs"></ul>
+  </details>
+</footer>
+
+<script>
+{
+const C={
+  mix2t:{n:"Mélange 2 temps",s:"Essence + huile 2T, au taux du fabricant, ou mélange prêt à l'emploi",ic:"can",col:"#F07F3C",tx:"2T",fuel:1},
+  ess4t:{n:"Essence (moteur 4 temps)",s:"Essence sans huile ajoutée ; le manuel précise laquelle",ic:"can",col:"#0080C9",tx:"4T",fuel:1},
+  diesel:{n:"Diesel",s:"Gazole, uniquement pour un moteur diesel",ic:"can",col:"#2b2b2b",tx:"D",fuel:1},
+  batt:{n:"Batterie",s:"Pas de plein : recharger avec le bon chargeur",ic:"bat"},
+  sect:{n:"Câble secteur 230 V",s:"Pas de plein : brancher sur une prise",ic:"plug"},
+  chain:{n:"Huile de chaîne",s:"Bidon d'huile",ic:"oil",col:"#8a5a2b",trap:1},
+  oil2t:{n:"Huile 2 temps pure",s:"Bidon d'huile",ic:"oil",col:"#646363",trap:1},
+  oil4t:{n:"Huile moteur 4 temps",s:"Bidon d'huile",ic:"oil",col:"#c9a227",trap:1}
+};
+const M=[
+ {id:"ms251",img:"ms251.jpg",k:"Tronçonneuse",m:"STIHL MS 251",a:"mix2t",
+  ok:"Moteur STIHL 2-MIX, donc un moteur 2 temps : il lui faut un mélange essence + huile 2T. Attention, la tronçonneuse a un 2e réservoir, pour l'huile de chaîne.",
+  h:"Sur la fiche STIHL, cherchez le type de moteur : « 2-MIX ».",
+  src:[["STIHL Suisse, MS 251 (moteur 2-MIX)","https://www.stihl.ch/fr/p/tronconneuses-ms-251-9288"],["Bricomarché, MS 251 C-BE (réservoirs mélange 2T et huile de chaîne)","https://www.bricomarche.com/p/tronconneuse-thermique-stihl-ms-251-c-be-45cm-23-rm3-pro/0886661430048"]]},
+ {id:"fs55",img:"fs55.jpg",k:"Débroussailleuse",m:"STIHL FS 55",a:"mix2t",
+  ok:"Moteur STIHL 2-MIX, donc un moteur 2 temps : mélange essence + huile 2T.",
+  h:"Sur la fiche STIHL, cherchez le type de moteur : « 2-MIX ».",
+  src:[["STIHL Suisse, FS 55 (moteur 2-MIX)","https://www.stihl.ch/fr/p/coupe-bordures-coupe-herbes-debroussailleuses-fs-55-12178"]]},
+ {id:"sh86",img:"sh86.jpg",k:"Aspiro-souffleur",m:"STIHL SH 86",a:"mix2t",
+  ok:"Moteur STIHL 2-MIX, donc un moteur 2 temps : mélange essence + huile 2T.",
+  h:"Sur la fiche STIHL, cherchez le type de moteur : « 2-MIX ».",
+  src:[["STIHL Suisse, SH 86 (moteur 2-MIX)","https://www.stihl.ch/fr/p/souffleurs-aspirateurs-de-feuilles-sh-86-49479"],["STIHL Australie, BG 86 : 2-MIX = moteur deux temps","https://shop.stihl.com.au/bg-86-petrol-blower"]]},
+ {id:"rm448t",img:"rm448t.jpg",k:"Tondeuse",m:"STIHL RM 448 T",a:"ess4t",
+  ok:"Moteur EVC 300.1, un moteur 4 temps à essence : essence seule dans le réservoir. L'huile moteur se contrôle à la jauge, dans le carter.",
+  h:"Moteur EVC 300.1 : un moteur à essence qui a sa propre huile dans le carter, contrôlée à la jauge. Est-ce un 2 temps ou un 4 temps ?",
+  src:[["STIHL Suisse, RM 448 T (moteur EVC 300.1)","https://www.stihl.ch/fr/p/tondeuses-a-gazon-rm-448-185012"],["Bricomarché, RM 448 V (moteur 4 temps EVC 300.1)","https://www.bricomarche.com/p/tondeuse-thermique-stihl-rm-448-v/0886661876228"]]},
+ {id:"rma448pv",img:"rma448pv.jpg",k:"Tondeuse",m:"STIHL RMA 448 PV",a:"batt",
+  ok:"Même famille que la RM 448 T, mais sur batterie lithium-ion (système AP) : on recharge, on ne fait pas le plein.",
+  h:"Comparez avec la RM 448 T : à la place du moteur, il y a un logement de batterie.",
+  src:[["STIHL Suisse, RMA 448 PV (lithium-ion ALLPRO/AP)","https://www.stihl.ch/fr/p/tondeuses-a-gazon-rma-448-ap-system-184962"]]},
+ {id:"km100",img:"km100100rg.jpg",k:"Balayeuse autoportée",m:"Kärcher KM 100/100 R G",a:"ess4t",
+  ok:"Kärcher indique un moteur à 4 temps et un entraînement à essence : essence sans huile ajoutée.",
+  h:"Fiche Kärcher : « Traction : moteur à 4 temps » et « Type d'entraînement : essence ».",
+  src:[["Kärcher, KM 100/100 R G (moteur à 4 temps, essence)","https://www.kaercher.com/be-fr/professional/balayeuses/balayeuses-autoportees/km-100-100-r-g-12801050.html"]]},
+ {id:"hds1000de",img:"hds1000de.jpg",k:"Nettoyeur haute pression eau chaude",m:"Kärcher HDS 1000 De",a:"diesel",
+  ok:"Moteur diesel Yanmar. Kärcher indique aussi que le brûleur qui chauffe l'eau fonctionne au fioul ou au diesel.",
+  h:"Fiche Kärcher : « Type d'entraînement : diesel ».",
+  src:[["Kärcher Suisse, HDS 1000 De (diesel, combustibles fioul/diesel)","https://www.kaercher.com/ch-fr/professional/nettoyeurs-haute-pression/nettoyeurs-haute-pression-a-eau-chaude/gamme-thermique/hds-1000-de-18119430.html"]]},
+ {id:"hd923de",img:"hd923de.jpg",k:"Nettoyeur haute pression eau froide",m:"Kärcher HD 9/23 De",a:"diesel",
+  ok:"Moteur diesel Yanmar à démarrage électrique : diesel.",
+  h:"Fiche Kärcher : « moteur diesel Yanmar ». Regardez aussi l'inscription sur le moteur.",
+  src:[["Kärcher, HD 9/23 De (moteur diesel Yanmar)","https://www.kaercher.com/fr/professional/nettoyeurs-haute-pression-professionnels/nettoyeurs-haute-pression-a-eau-froide/gamme-thermique/hd-9-23-de-11879070.html"]]},
+ {id:"br3512",img:"br3512.jpg",k:"Autolaveuse",m:"Kärcher BR 35/12 C Bp Pack",a:"batt",
+  ok:"Autolaveuse à batterie lithium-ion, avec batterie et chargeur intégrés : on recharge.",
+  h:"Cherchez un bouchon de réservoir… ou une batterie et un chargeur.",
+  src:[["Kärcher, BR 35/12 C Bp Pack (batterie lithium-ion, chargeur intégré)","https://www.kaercher.com/fr/professional/autolaveuses/autolaveuses-compactes/br-35-12-c-bp-pack-eu-17834670.html"]]},
+ {id:"wetrok",img:"wetrok.jpg",k:"Autolaveuse",m:"Wetrok Duomatic Endurer 60",a:"batt",
+  ok:"Autolaveuse à batteries lithium, avec chargeur intégré : on recharge.",
+  h:"Cherchez un bouchon de réservoir… ou une batterie et un chargeur.",
+  src:[["Wetrok, Duomatic Endurer 60 (batteries lithium, chargeur intégré)","https://shop.wetrok.com/en-us/machines/theoretical-area-performance=3-000-m2-h,4-100-m2-h/working-width=36-cm,60-cm/duomatic-endurer-60-50370"]]},
+ {id:"henry",img:"henry.jpg",k:"Aspirateur",m:"Numatic Henry HVR200",a:"sect",
+  ok:"Aspirateur 230 V avec câble de 10 m : on le branche, aucun plein.",
+  h:"Regardez à l'arrière : un câble et un enrouleur.",
+  src:[["Numatic, Henry HVR200","https://numatic.com/products/henry-hvr200/"],["Fiche technique HVR200 (230 V, câble 10 m)","https://www.hellopro.fr//documentation/pdf_prod/2/6/0/2710147_b8d7b007611e420a31c52258ef0cac8d_7940062.pdf"]]}
+];
+const ORDER=["mix2t","ess4t","diesel","batt","sect","chain","oil2t","oil4t"];
+const CHK=["Machine dehors, moteur arrêté et refroidi","Je lis l'étiquette du bidon avant de l'ouvrir","Entonnoir et absorbant à portée de main","Je ne remplis pas jusqu'au bord, je referme bien le bouchon","Je nettoie les coulures et je range le bidon","Je signale au formateur toute fuite ou odeur anormale"];
+const GEN=["Sources générales","https://app.konvink.ch/Institution/48/33707/2/StorageItem/20202/31194"];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function icon(k){const c=C[k];
+ if(c.ic==="can")return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 9h21l15 15v30a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5z" fill="${c.col}"/><rect x="16" y="13" width="15" height="7" rx="3.5" fill="#fff" opacity=".9"/><path d="M41 9l7-5 6 6-6 5z" fill="#555"/><rect x="15" y="31" width="31" height="17" rx="2" fill="#fff"/><text x="30.5" y="44" text-anchor="middle" font-size="12" font-weight="700" font-family="Arial" fill="#000">${c.tx}</text></svg>`;
+ if(c.ic==="oil")return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="4" width="12" height="8" rx="2" fill="#555"/><path d="M22 14h20l4 8v34a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22z" fill="${c.col}"/><rect x="21" y="30" width="22" height="16" rx="2" fill="#fff"/><path d="M32 33c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="${c.col}"/></svg>`;
+ if(c.ic==="bat")return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="16" width="40" height="34" rx="5" fill="none" stroke="currentColor" stroke-width="5"/><rect x="50" y="26" width="6" height="14" rx="2" fill="currentColor"/><path d="M33 20l-11 16h8l-3 11 12-17h-8z" fill="#F07F3C"/></svg>`;
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 6v14M42 6v14" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 20h36v10a18 18 0 0 1-36 0z" fill="currentColor"/><path d="M32 48v10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
+function why(ch,m){
+ const c=C[ch],a=C[m.a];
+ if(ch==="chain"&&m.id==="ms251")return "Presque ! La MS 251 a bien un réservoir d'huile de chaîne, mais c'est son 2e réservoir. Ici, on cherche le carburant du moteur.";
+ if(ch==="chain")return "L'huile de chaîne lubrifie la chaîne d'une tronçonneuse, dans un réservoir à part. Elle ne va jamais dans un réservoir de carburant.";
+ if(ch==="oil2t")return "L'huile 2 temps ne se verse jamais seule : elle se mélange à l'essence au taux du fabricant, ou on prend un mélange prêt à l'emploi.";
+ if(ch==="oil4t")return "L'huile moteur 4 temps va dans le carter du moteur (contrôle à la jauge), pas dans le réservoir de carburant.";
+ if(c.fuel&&!a.fuel)return "Cette machine n'a pas de moteur thermique, donc pas de réservoir de carburant.";
+ if(!c.fuel&&a.fuel)return "Cette machine a un moteur thermique : elle a un réservoir de carburant.";
+ if(ch==="batt")return "Cette machine n'a pas de batterie : elle se branche sur le réseau.";
+ if(ch==="sect")return "Cette machine n'a pas de câble : elle fonctionne sur batterie.";
+ if(ch==="diesel")return "Le diesel ne va que dans un moteur diesel. Le guide Konvink b1 le rappelle : jamais de diesel dans un réservoir d'essence.";
+ if(ch==="mix2t")return "Le mélange 2 temps contient de l'huile : il est réservé aux moteurs 2 temps.";
+ return "L'essence sans huile est pour les moteurs 4 temps à essence. Un moteur 2 temps a besoin d'huile dans son carburant, un moteur diesel de gazole.";
+}
+
+let S;
+function fresh(){return{order:shuf(M.map(m=>m.id)),res:{},cur:null,tr:false,chk:{}}}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+const R=id=>S.res[id]||(S.res[id]={tries:0,done:false,hint:false,wrong:[]});
+
+function draw(){
+ document.body.classList.toggle("tr",S.tr);$("trainer").checked=S.tr;
+ $("grid").innerHTML=S.order.map(id=>{const m=byId[id],r=S.res[id];const d=r&&r.done;
+  const st=d?`${icon(m.a)}<span>${esc(C[m.a].n)}${r.tries?" (après "+(r.tries)+" erreur"+(r.tries>1?"s":"")+")":""}</span>`:(r&&r.tries?`<span>${r.tries} essai${r.tries>1?"s":""} raté${r.tries>1?"s":""}</span>`:"");
+  return `<article class="mc${d?" ok":""}"><button type="button" class="mb" data-id="${id}"><img src="${m.img}" alt="${esc(m.k+" "+m.m)}" loading="lazy"><span class="t"><span class="k">${esc(m.k)}</span><span class="m">${esc(m.m)}</span><span class="st">${st}</span></span></button><div class="ans">Réponse : <b>${esc(C[m.a].n)}</b><br>${m.src.map((s,i)=>`<a href="${s[1]}" target="_blank" rel="noopener">Source ${i+1}</a>`).join(" · ")}</div></article>`}).join("");
+ const done=M.filter(m=>S.res[m.id]?.done).length,first=M.filter(m=>S.res[m.id]?.done&&!S.res[m.id].tries).length;
+ $("nDone").textContent=done;$("nAll").textContent=M.length;$("nFirst").textContent=first;$("fill").style.width=(done/M.length*100)+"%";
+ const end=done===M.length;$("end").classList.toggle("on",end);
+ if(end){$("score").textContent=first+" / "+M.length;$("scoreTxt").textContent=first===M.length?"Parfait : toutes les machines justes du premier coup.":"machines justes du premier coup.";
+  const errs=M.filter(m=>S.res[m.id].tries);$("errs").innerHTML=errs.length?`<p><b>À revoir :</b></p><ul>${errs.map(m=>`<li>${esc(m.k+" "+m.m)} → ${esc(C[m.a].n)}</li>`).join("")}</ul>`:"";
+  $("chk").innerHTML=CHK.map((t,i)=>`<li><label><input type="checkbox" data-c="${i}"${S.chk[i]?" checked":""}> <span>${esc(t)}</span></label></li>`).join("");}
+ if(S.cur)openSheet(S.cur,true);else $("sheet").classList.remove("on");
+}
+function openSheet(id,keep){
+ const m=byId[id],r=R(id);S.cur=id;
+ $("simg").src=m.img;$("simg").alt=m.k+" "+m.m;$("sq").textContent="Quel carburant pour cette machine ?";$("sname").textContent=m.k+" · "+m.m;
+ $("hint").textContent=m.h;$("hint").hidden=!r.hint;$("hintb").hidden=r.hint||r.done;
+ $("choices").innerHTML=ORDER.map(k=>`<button type="button" class="opt${r.wrong.includes(k)?" no":""}${r.done&&k===m.a?" yes":""}" data-k="${k}"${r.done||r.wrong.includes(k)?" disabled":""}>${icon(k)}<b>${esc(C[k].n)}</b><span>${esc(C[k].s)}</span></button>`).join("");
+ if(r.done)showGood(m);else if(!keep||!r.wrong.length){$("fb").className="fb";$("fb").innerHTML="";$("next").classList.remove("on")}
+ $("sheet").classList.add("on");if(!keep)$("close").focus();
+}
+function showGood(m){
+ const r=R(m.id),late=r.tries>0;
+ $("fb").className="fb "+(late?"bad":"good")+" on";$("fb").innerHTML=`<h3>${late?"Corrigé : "+esc(C[m.a].n):"Juste !"}</h3><p>${esc(m.ok)}</p><p class="src">Source : ${m.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(" · ")}</p>`;
+ $("next").classList.toggle("on",M.some(x=>!S.res[x.id]?.done));
+}
+function pick(k){
+ const m=byId[S.cur],r=R(S.cur);if(r.done)return;
+ if(k===m.a){r.done=true;draw();return}
+ r.tries++;r.wrong.push(k);
+ let t=`<h3>Pas cette fois.</h3><p>${esc(why(k,m))}</p>`;
+ if(r.tries===1){r.hint=true;t+=`<p>Lisez l'indice ci-dessus et réessayez.</p>`}
+ if(r.tries>=2){t+=`<p><b>La bonne réponse :</b> ${esc(C[m.a].n)}. ${esc(m.ok)}</p>`;r.done=true}
+ draw();
+ if(!r.done){$("fb").className="fb bad on";$("fb").innerHTML=t;$("pane").classList.remove("shake");void $("pane").offsetWidth;$("pane").classList.add("shake")}
+ else{$("fb").className="fb bad on";$("fb").innerHTML=t+`<p class="src">Source : ${m.src.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(" · ")}</p>`;$("next").classList.toggle("on",M.some(x=>!S.res[x.id]?.done))}
+}
+function closeSheet(){const id=S.cur;S.cur=null;$("sheet").classList.remove("on");const b=document.querySelector(`.mb[data-id="${id}"]`);if(b)b.focus()}
+
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".mb");if(b)openSheet(b.dataset.id)});
+$("choices").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b&&!b.disabled)pick(b.dataset.k)});
+$("close").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&S.cur)closeSheet()});
+$("hintb").addEventListener("click",()=>{R(S.cur).hint=true;$("hint").hidden=false;$("hintb").hidden=true});
+$("next").addEventListener("click",()=>{const n=S.order.find(id=>!S.res[id]?.done);if(n)openSheet(n);else closeSheet()});
+$("shuffle").addEventListener("click",()=>{S.order=shuf(S.order);draw()});
+$("reset").addEventListener("click",()=>{const tr=S.tr;S=fresh();S.tr=tr;draw();scrollTo({top:0})});
+$("trainer").addEventListener("change",e=>{S.tr=e.target.checked;draw()});
+$("chk").addEventListener("change",e=>{const i=e.target.dataset.c;if(i!=null)S.chk[i]=e.target.checked});
+$("srcs").innerHTML=M.flatMap(m=>m.src).concat([["Konvink, élément opérationnel b1 AFP, guide pratique étape 4 (bon carburant)",GEN[1]]]).map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("");
+
+function start(d){S=d&&d.order&&d.order.length===M.length?d:fresh();if(S.cur&&!byId[S.cur])S.cur=null;draw()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
